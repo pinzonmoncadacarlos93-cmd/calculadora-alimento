@@ -29,13 +29,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <body>
 <main>
 <style>
-header{background:var(--blk);color:#fff;margin:-16px -16px 16px;padding:20px 16px 18px;padding-top:calc(20px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{background:var(--blk);color:#fff;margin:-16px -16px 16px;padding:20px 16px 18px;padding-top:calc(20px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:flex-start;gap:12px}
 header h1{font-size:28px;display:flex;align-items:center;gap:10px}
 header .ico{flex:none;width:38px;height:38px}
-.hb{display:flex;gap:8px;flex:none}
-#fs,#inst{flex:none;height:44px;border-radius:8px;border:1.5px solid rgba(255,255,255,.45);background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center}
-#fs{width:44px}
-#inst{padding:0 12px;font-weight:600;font-size:14px;background:#E4B24C;border-color:#E4B24C;color:#0A1F44}
 .tabs{display:flex;gap:6px;margin:-4px 0 14px;background:var(--panel);border-radius:12px;padding:5px}
 .tabs a{flex:1;text-align:center;height:44px;line-height:44px;border-radius:9px;font-weight:600;font-size:15px;white-space:nowrap;color:var(--mut);text-decoration:none}
 .tabs a[aria-current=page]{background:var(--azul);color:#fff}
@@ -45,10 +41,10 @@ label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin-botto
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 input[type=text]{width:100%;height:48px;border:1.5px solid var(--line);border-radius:8px;padding:0 12px;background:transparent;color:var(--ink)}
 .date{position:relative}
-.date input{display:block;width:100%;height:52px;border:1.5px solid var(--cel);border-radius:8px;padding:0 14px 0 46px;background:transparent;color:var(--ink);font-weight:600;cursor:pointer;-webkit-appearance:none;appearance:none;text-align:start}
+.date input{display:block;width:100%;min-height:52px;line-height:24px;border:1.5px solid var(--cel);border-radius:8px;padding:12px 14px 12px 46px;background:transparent;color:var(--ink);font-weight:600;cursor:pointer;-webkit-appearance:none;appearance:none;text-align:start}
 .date svg{position:absolute;left:14px;top:15px;pointer-events:none;color:var(--celt)}
 .date input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.date input::-webkit-date-and-time-value{text-align:start}
+.date input::-webkit-date-and-time-value{text-align:start;margin:0;min-height:24px;line-height:24px}
 
 .seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{flex:1;height:46px;border:0;background:transparent;color:var(--mut);font-weight:600;cursor:pointer}
@@ -81,10 +77,6 @@ input[type=text]{width:100%;height:48px;border:1.5px solid var(--line);border-ra
 </style>
 <header>
 <h1><img src="logo-w.svg" width="38" height="38" class="ico" alt=""><span>Calculadora de alimento</span></h1>
-<div class="hb">
-<button type="button" id="inst" hidden>Instalar</button>
-<button type="button" id="fs" aria-label="Pantalla completa" title="Pantalla completa" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-</div>
 </header>
 <nav class="tabs"><a href="#dosis" id="tD">Dosis alimento</a><a href="#precria" id="tP">Precría</a><a href="#biomasa" id="tB">Biomasa</a></nav>
 
@@ -152,11 +144,11 @@ select:focus-visible{outline:3px solid var(--cel);outline-offset:2px}
 </main>
 <style>
 footer{background:var(--noche);color:#fff;display:flex;align-items:center;justify-content:center;gap:14px;padding:22px 16px calc(22px + env(safe-area-inset-bottom))}
-footer .logo{flex:none;width:64px;height:64px}
+footer .logo{flex:none;width:76px;height:76px}
 footer p{margin:0;font-size:14px;color:#cfd9ea}
 footer b{display:block;color:#fff;font-family:"Space Grotesk","Segoe UI",sans-serif;font-size:16px}
 </style>
-<footer><img src="logo-w.svg" width="64" height="64" class="logo" alt="Logo Carlos Pinzon"><p>Desarrollado por<b>Carlos Pinzon</b></p></footer>
+<footer><img src="logo-firma.svg" width="76" height="76" class="logo" alt="Logo Carlos Pinzon"><p>Desarrollado por<b>Carlos Pinzon</b></p></footer>
 <script src="lib/jspdf.umd.min.js"></script>
 <script>
 {
@@ -316,15 +308,7 @@ bDraw();bCalc();
 /* Navegación y pantalla completa */
 function route(){const v=location.hash==='#precria'?'P':location.hash==='#biomasa'?'B':'D';['D','P','B'].forEach(k=>{$('v'+k).hidden=k!==v;if(k===v)$('t'+k).setAttribute('aria-current','page');else $('t'+k).removeAttribute('aria-current')})}
 addEventListener('hashchange',route);route();
-const de=document.documentElement,standalone=matchMedia('(display-mode: standalone)').matches;
-if(!standalone&&(document.fullscreenEnabled||document.webkitFullscreenEnabled))$('fs').hidden=false;
-$('fs').addEventListener('click',async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{await (de.requestFullscreen||de.webkitRequestFullscreen).call(de)}}catch(e){}});
-
-/* Instalación como app y uso sin internet */
-let ip=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('inst').hidden=false});
-$('inst').addEventListener('click',async()=>{if(!ip)return;ip.prompt();try{await ip.userChoice}catch(e){}ip=null;$('inst').hidden=true});
-addEventListener('appinstalled',()=>{$('inst').hidden=true});
+/* Uso sin internet */
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>

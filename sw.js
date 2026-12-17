@@ -1,8 +1,8 @@
 /* Guarda la app en el teléfono para que funcione sin internet */
-const CACHE = 'alimento-v1';
+const CACHE = 'alimento-v3';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
-  './logo.svg', './logo-w.svg', './pdf-w.png', './pdf-c.png',
+  './logo.svg', './logo-w.svg', './logo-firma.svg', './pdf-w.png', './pdf-c.png',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png',
   './lib/jspdf.umd.min.js',
   './fonts/inter-latin-400-normal.woff2', './fonts/inter-latin-500-normal.woff2', './fonts/inter-latin-600-normal.woff2',
