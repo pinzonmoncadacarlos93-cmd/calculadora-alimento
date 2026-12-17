@@ -1,5 +1,5 @@
 /* Guarda la app en el teléfono para que funcione sin internet */
-const CACHE = 'alimento-v6';
+const CACHE = 'alimento-v7';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './logo.svg', './logo-w.svg', './logo-firma.svg', './pdf-w.png', './pdf-c.png',
