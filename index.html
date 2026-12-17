@@ -230,10 +230,10 @@ function rCalc(){
   store('alim-bw-rapida',rIds);
   const f=$('rFecha').value,w0=val('rPeso'),wf=val('rFinal'),n0=vInt('rAnim');
   if(!f||!w0||!wf||!n0){rPlan=null;rRes=null;$('rOut').innerHTML='<div class="card empty">Elija la fecha e ingrese peso inicial, peso final y animales.</div>';return}
-  const g=wf-w0,t45=g>4,tb=t45?BW45:BW3,nf=n0*Math.pow(1-MORT,6),prom=nf*wf/1000*interp(tb,wf)/100;
+  const g=wf-w0,t45=g>4,tb=t45?BW45:BW3,nf=n0*Math.pow(1-MORT,7),prom=nf*wf/1000*interp(tb,wf)/100;
   const d0=parseD(f),base=[];
   for(let i=0;i<7;i++){
-    const w=w0+(wf-w0)*i/6,viv=n0*Math.pow(1-MORT,i);
+    const w=w0+(wf-w0)*i/6,viv=n0*Math.pow(1-MORT,i+1);
     base.push(viv*w/1000*interp(tb,w)/100);
   }
   const k=prom/(base.reduce((a,b)=>a+b,0)/7),rows=base.map((b,i)=>{const d=new Date(d0);d.setDate(d0.getDate()+i);const kg=b*k;return{d,k:Math.round(kg),s:Math.round(kg/SACO*2)/2}});
