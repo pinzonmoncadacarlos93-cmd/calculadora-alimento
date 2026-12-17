@@ -163,6 +163,9 @@ const LIN={Lorica:[['#0',4],['#1',8],['#2',14],['#3',5],['#4',7]],Optiline:[['#0
 /* Sobrevivencia: 90 % a 15 días, 85 % a 20, 80 % a 25; después pierde (110 % − 80 %)/25 diario */
 const SV=[[0,100],[15,90],[20,85],[25,80]],PERD=(110-80)/25;
 const DIAS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+/* %BW semanal: tabla 3 g (crecimientos hasta 4 g) y tabla 4,5 g (crecimientos mayores a 4 g) */
+const BW3=[[0.1,22.49],[0.25,15.5],[0.5,10],[1,9.5],[2,9],[3,8.67],[4,7.68],[5,7],[6,6.6],[7,6.2],[8,5.8],[9,5.4],[10,5],[11,4.8],[12,4.6],[13,4.5],[14,4.4],[15,4.3],[16,4.2],[17,4.1],[18,4],[19,3.95],[20,3.9],[21,3.85],[22,3.8],[23,3.7],[24,3.6],[25,3.5],[26,3.4],[27,3.3],[28,3.2],[29,3.1],[30,3],[31,2.9],[32,2.8],[33,2.7],[34,2.63],[35,2.56],[36,2.49],[37,2.42],[38,2.35],[39,2.28],[40,2.21],[41,2.14],[42,2.14],[43,2.14],[44,2.14]];
+const BW45=[[0.1,22.49],[0.25,15.5],[0.5,10],[1,9.5],[2,9],[3,8.67],[4,7.68],[5,7],[6,7.26],[7,6.82],[8,6.38],[9,5.94],[10,5.5],[11,5.28],[12,5.06],[13,4.95],[14,4.84],[15,4.73],[16,4.62],[17,4.51],[18,4.44],[19,4.3845],[20,4.329],[21,4.2735],[22,4.218],[23,4.107],[24,3.996],[25,3.885],[26,3.774],[27,3.663],[28,3.584],[29,3.472],[30,3.36],[31,3.248],[32,3.136],[33,3.024],[34,2.9456],[35,2.8672],[36,2.7888],[37,2.7104],[38,2.632],[39,2.5536],[40,2.4752],[41,2.3968],[42,2.3968],[43,2.3968],[44,2.3968]];
 
 function bw(w){if(w<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++){if(w<=T[i][0]){const[a,pa]=T[i-1],[b,pb]=T[i];return pa+(pb-pa)*(w-a)/(b-a)}}return T[T.length-1][1]}
 function sob(d){if(d>25)return Math.max(0,80-PERD*(d-25));for(let i=1;i<SV.length;i++){if(d<=SV[i][0]){const[a,pa]=SV[i-1],[b,pb]=SV[i];return pa+(pb-pa)*(d-a)/(b-a)}}return 80}
@@ -218,27 +221,33 @@ function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'
 document.querySelectorAll('input[inputmode]').forEach(el=>el.addEventListener('input',()=>{if(el.inputMode==='numeric'){miles(el);return}const c=el.value.replace(/[^0-9.,]/g,'');if(c!==el.value)el.value=c}));
 
 /* Hoja Dosis alimento */
+/* Mortalidad 0,4 % diario. El promedio diario de la semana = animales al día 7 × peso final × %BW semanal del peso final
+   (tabla 3 g si el crecimiento es hasta 4 g; tabla 4,5 g si es mayor), igual que la estimación de población en campo.
+   Los 7 días siguen la curva de la tabla y se escalan para que su promedio sea ese valor. */
 const MORT=0.004,SACO=25,rIds=['rFecha','rPeso','rFinal','rAnim'];
-let rPlan=null;
+let rPlan=null,rRes=null;
 function rCalc(){
   store('alim-bw-rapida',rIds);
   const f=$('rFecha').value,w0=val('rPeso'),wf=val('rFinal'),n0=vInt('rAnim');
-  if(!f||!w0||!wf||!n0){rPlan=null;$('rOut').innerHTML='<div class="card empty">Elija la fecha e ingrese peso inicial, peso final y animales.</div>';return}
-  const d0=parseD(f),rows=[];
+  if(!f||!w0||!wf||!n0){rPlan=null;rRes=null;$('rOut').innerHTML='<div class="card empty">Elija la fecha e ingrese peso inicial, peso final y animales.</div>';return}
+  const g=wf-w0,t45=g>4,tb=t45?BW45:BW3,nf=n0*Math.pow(1-MORT,6),prom=nf*wf/1000*interp(tb,wf)/100;
+  const d0=parseD(f),base=[];
   for(let i=0;i<7;i++){
-    const d=new Date(d0);d.setDate(d0.getDate()+i);
-    const w=w0+(wf-w0)*i/6,viv=n0*Math.pow(1-MORT,i),kg=viv*w/1000*bw(w)/100;
-    rows.push({d,k:Math.round(kg),s:Math.round(kg/SACO*2)/2});
+    const w=w0+(wf-w0)*i/6,viv=n0*Math.pow(1-MORT,i);
+    base.push(viv*w/1000*interp(tb,w)/100);
   }
-  rPlan=rows;
-  $('rOut').innerHTML=`<div class="mini"><div class="r h"><span>Día</span><span>Fecha</span><span>Kg alimento</span><span># Sacos</span></div>${rows.map((r,i)=>`<div class="r"><i>${i+1}</i><span>${fmtD(r.d)}</span><b>${n(r.k,0)}</b><b class="s">${n(r.s,r.s%1?1:0)}</b></div>`).join('')}</div>`;
+  const k=prom/(base.reduce((a,b)=>a+b,0)/7),rows=base.map((b,i)=>{const d=new Date(d0);d.setDate(d0.getDate()+i);const kg=b*k;return{d,k:Math.round(kg),s:Math.round(kg/SACO*2)/2}});
+  rPlan=rows;rRes={tab:t45?'4,5 g':'3 g',g,nf,prom,tot:prom*7};
+  $('rOut').innerHTML=`<div class="mini"><div class="r h"><span>Día</span><span>Fecha</span><span>Kg alimento</span><span># Sacos</span></div>${rows.map((r,i)=>`<div class="r"><i>${i+1}</i><span>${fmtD(r.d)}</span><b>${n(r.k,0)}</b><b class="s">${n(r.s,r.s%1?1:0)}</b></div>`).join('')}</div>
+  <div class="kpi"><div class="main"><span>Promedio diario (kg)</span><b>${n(Math.round(prom),0)}</b></div><div><span>Total semana (kg)</span><b>${n(Math.round(prom*7),0)}</b></div><div class="main"><span>Animales día 7</span><b>${n(Math.round(nf),0)}</b></div><div><span>Tabla %BW</span><b>${rRes.tab}</b></div></div>
+  <p class="note">Crecimiento ${n(g,2)} g. Mortalidad 0,4 % diario. Promedio diario ÷ %BW de ${n(wf,2)} g (tabla ${rRes.tab}) ÷ ${n(wf,2)} g = ${n(Math.round(nf),0)} animales.</p>`;
 }
 rIds.forEach(k=>$(k).addEventListener('input',rCalc));
 $('rFecha').addEventListener('change',rCalc);
 $('rReset').addEventListener('click',()=>{['rPeso','rFinal','rAnim'].forEach(k=>$(k).value='');$('rFecha').value=hoy;$('rMsg').textContent='';rCalc()});
 $('rCopy').addEventListener('click',()=>{if(!rPlan){$('rMsg').textContent='Complete los datos antes de descargar.';return}
   try{const f=$('rFecha').value,d0=parseD(f);
-    const doc=pdfDoc('Dosis de alimento',[['Transferencia',fmtD(d0)+' '+d0.getFullYear()],['Animales',n(vInt('rAnim'),0)],['Peso inicial',n(val('rPeso'),2)+' g'],['Peso final día 7',n(val('rFinal'),2)+' g'],['Saco','25 kg']],
+    const doc=pdfDoc('Dosis de alimento',[['Transferencia',fmtD(d0)+' '+d0.getFullYear()],['Animales',n(vInt('rAnim'),0)],['Peso inicial',n(val('rPeso'),2)+' g'],['Peso final día 7',n(val('rFinal'),2)+' g'],['Tabla %BW',rRes.tab],['Promedio diario',n(Math.round(rRes.prom),0)+' kg'],['Animales día 7',n(Math.round(rRes.nf),0)],['Saco','25 kg']],
       [{h:'Día',w:12},{h:'Fecha',w:40},{h:'Kg alimento',w:30,r:1,b:1},{h:'# Sacos',w:24,r:1,b:1,acc:1}],
       rPlan.map((r,i)=>[i+1,fmtD(r.d),n(r.k,0),n(r.s,r.s%1?1:0)]));
     bajar(doc,'Dosis_alimento_'+f+'.pdf','rMsg')}catch(e){$('rMsg').textContent='No se pudo generar el PDF. Revise su conexión e intente de nuevo.'}});
@@ -282,8 +291,6 @@ if(!$('pFecha').value)$('pFecha').value=hoy;
 pCalc();
 
 /* Hoja Biomasa */
-const BW3=[[0.1,22.49],[0.25,15.5],[0.5,10],[1,9.5],[2,9],[3,8.67],[4,7.68],[5,7],[6,6.6],[7,6.2],[8,5.8],[9,5.4],[10,5],[11,4.8],[12,4.6],[13,4.5],[14,4.4],[15,4.3],[16,4.2],[17,4.1],[18,4],[19,3.95],[20,3.9],[21,3.85],[22,3.8],[23,3.7],[24,3.6],[25,3.5],[26,3.4],[27,3.3],[28,3.2],[29,3.1],[30,3],[31,2.9],[32,2.8],[33,2.7],[34,2.63],[35,2.56],[36,2.49],[37,2.42],[38,2.35],[39,2.28],[40,2.21],[41,2.14],[42,2.14],[43,2.14],[44,2.14]];
-const BW45=[[0.1,22.49],[0.25,15.5],[0.5,10],[1,9.5],[2,9],[3,8.67],[4,7.68],[5,7],[6,7.26],[7,6.82],[8,6.38],[9,5.94],[10,5.5],[11,5.28],[12,5.06],[13,4.95],[14,4.84],[15,4.73],[16,4.62],[17,4.51],[18,4.44],[19,4.3845],[20,4.329],[21,4.2735],[22,4.218],[23,4.107],[24,3.996],[25,3.885],[26,3.774],[27,3.663],[28,3.584],[29,3.472],[30,3.36],[31,3.248],[32,3.136],[33,3.024],[34,2.9456],[35,2.8672],[36,2.7888],[37,2.7104],[38,2.632],[39,2.5536],[40,2.4752],[41,2.3968],[42,2.3968],[43,2.3968],[44,2.3968]];
 /* Hectáreas por sector y piscina */
 const SEC={'AC 1':[9,7,5,7,7,6,8,6.5,5,6.5,9.5],'AC 2':[6.3,8.31,7.27,7,5.5,8.38],'AC 3':[6.1,8.2,7.5,5,7.3],'AC 4':[4.9,5.1,6.5,7,6.83,2.8,7],'AC 5':[6,10,12,7,6.1,6.1,9.47,7],'AC 6':[8,6.2,7.8,6,7,5.7,6.3,6.7],'AC 7':[8.53,10,11.6,8.21,7.75,8.36,8.95]};
 const LB=2.20462;
