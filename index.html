@@ -239,14 +239,14 @@ function rCalc(){
   const k=prom/(base.reduce((a,b)=>a+b,0)/7),rows=base.map((b,i)=>{const d=new Date(d0);d.setDate(d0.getDate()+i);const kg=b*k;return{d,k:Math.round(kg),s:Math.round(kg/SACO*2)/2}});
   rPlan=rows;rRes={tab:t45?'4,5 g':'3 g',g,nf,prom,tot:prom*7};
   $('rOut').innerHTML=`<div class="mini"><div class="r h"><span>Día</span><span>Fecha</span><span>Kg alimento</span><span># Sacos</span></div>${rows.map((r,i)=>`<div class="r"><i>${i+1}</i><span>${fmtD(r.d)}</span><b>${n(r.k,0)}</b><b class="s">${n(r.s,r.s%1?1:0)}</b></div>`).join('')}</div>
-  <div class="kpi"><div class="main"><span>Promedio diario (kg)</span><b>${n(Math.round(prom),0)}</b></div><div><span>Total semana (kg)</span><b>${n(Math.round(prom*7),0)}</b></div><div style="grid-column:1/-1"><span>Tabla %BW</span><b>${rRes.tab}</b></div></div>`;
+  <div class="kpi"><div class="main"><span>Promedio diario (kg)</span><b>${n(Math.round(prom),0)}</b></div><div><span>Total semana (kg)</span><b>${n(Math.round(prom*7),0)}</b></div></div>`;
 }
 rIds.forEach(k=>$(k).addEventListener('input',rCalc));
 $('rFecha').addEventListener('change',rCalc);
 $('rReset').addEventListener('click',()=>{['rPeso','rFinal','rAnim'].forEach(k=>$(k).value='');$('rFecha').value=hoy;$('rMsg').textContent='';rCalc()});
 $('rCopy').addEventListener('click',()=>{if(!rPlan){$('rMsg').textContent='Complete los datos antes de descargar.';return}
   try{const f=$('rFecha').value,d0=parseD(f);
-    const doc=pdfDoc('Dosis de alimento',[['Transferencia',fmtD(d0)+' '+d0.getFullYear()],['Animales',n(vInt('rAnim'),0)],['Peso inicial',n(val('rPeso'),2)+' g'],['Peso final día 7',n(val('rFinal'),2)+' g'],['Tabla %BW',rRes.tab],['Promedio diario',n(Math.round(rRes.prom),0)+' kg'],['Saco','25 kg']],
+    const doc=pdfDoc('Dosis de alimento',[['Transferencia',fmtD(d0)+' '+d0.getFullYear()],['Animales',n(vInt('rAnim'),0)],['Peso inicial',n(val('rPeso'),2)+' g'],['Peso final día 7',n(val('rFinal'),2)+' g'],['Promedio diario',n(Math.round(rRes.prom),0)+' kg'],['Saco','25 kg']],
       [{h:'Día',w:12},{h:'Fecha',w:40},{h:'Kg alimento',w:30,r:1,b:1},{h:'# Sacos',w:24,r:1,b:1,acc:1}],
       rPlan.map((r,i)=>[i+1,fmtD(r.d),n(r.k,0),n(r.s,r.s%1?1:0)]));
     bajar(doc,'Dosis_alimento_'+f+'.pdf','rMsg')}catch(e){$('rMsg').textContent='No se pudo generar el PDF. Revise su conexión e intente de nuevo.'}});
