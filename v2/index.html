@@ -111,6 +111,14 @@ input[type=text]{width:100%;height:48px;border:1.5px solid var(--line);border-ra
 .tp.Lorica{color:light-dark(#0b8ac0,#4cc3f0)}.tp.Optiline{color:light-dark(#12357a,#7fa2f0)}.tp.Masterline{color:light-dark(#b8500a,#f08a3c)}
 .p5 b{font-size:17px}
 .p5 i{font-size:16px}
+.mini .r .tp{position:relative;display:flex;align-items:center;min-height:32px}
+.mini .r .tp em{font-style:normal;border-bottom:1.5px dashed currentColor;line-height:1.3}
+.mini .r.ed .tp em{border-bottom:3px solid var(--azul)}
+.tp select{position:absolute;inset:-9px 0;width:100%;height:auto;min-height:0;opacity:0}
+.tp:has(select:focus-visible){outline:3px solid var(--cel);outline-offset:2px;border-radius:4px}
+.mini .r .sg{grid-column:1/-1;min-height:44px;border:0;border-radius:8px;background:var(--azul);color:#fff;font:inherit;font-size:14px;font-weight:600;padding:6px 12px;cursor:pointer}
+.pv{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;font-size:14px;color:var(--mut)}
+.pv button{flex:none;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:0 12px;cursor:pointer}
 .mini .ln{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--band);margin:8px -14px 0;padding:10px 14px;font-weight:600}
 .mini .ln em{font-style:normal;color:var(--red)}
 .mini .ln small{font-size:13px;color:var(--mut);font-weight:500}
@@ -464,41 +472,54 @@ function pBioCalc(){
   bioPlan={dias,tot,ha};
 }
 const pIds=['pFecha','pLarva','pPlus','pDias'],SACO_P=25;
-let tipo='Lorica',pPlan=null;
+let tipo='Lorica',pPlan=null,pAlt={},pUlt=0;
+/* Cambios día a día: pAlt guarda solo los días distintos al plan del tipo elegido */
+const pMarca=x=>x.split(' ')[0],pEs=x=>{const[m,c]=String(x).split(' ');return !!LIN[m]&&LIN[m].some(y=>y[0]===c)};
+const pBase=()=>LIN[tipo].flatMap(([c,u])=>Array(u).fill(tipo+' '+c)).slice(0,KG.length);
+/* Desde un día, el alimento elegido y los números que le siguen, con los días de uso de la tabla; el último se mantiene */
+function pSigue(dia,x){const[m,c]=x.split(' '),L=LIN[m],i=L.findIndex(y=>y[0]===c),q=L.slice(i).flatMap(([k,u])=>Array(u).fill(m+' '+k)),o={};for(let d=dia;d<=KG.length;d++)o[d]=q[Math.min(d-dia,q.length-1)];return o}
+function pPon(o){const b=pBase();Object.entries(o).forEach(([d,x])=>{if(b[d-1]===x)delete pAlt[d];else pAlt[d]=x})}
 function setTipo(x){tipo=LIN[x]?x:'Lorica';document.querySelectorAll('#pTipo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tipo))}
 function sacoP(kg){return kg>0?Math.max(0.5,Math.round(kg/SACO_P*2)/2):0}
 function pCalc(){
-  store('sp2-precria',pIds,{tipo,ac:$('pAC').value,pis:$('pPis').value});pBioCalc();
+  store('sp2-precria',pIds,{tipo,alt:pAlt,ac:$('pAC').value,pis:$('pPis').value});pBioCalc();
   const f=$('pFecha').value,lar=vInt('pLarva'),plus=val('pPlus')||0,dt=vInt('pDias');
   if(!f||!lar||!dt){pPlan=null;$('pOut').innerHTML='<div class="card empty">Elija la fecha e ingrese la larva sembrada y los días totales.</div>';return}
   const nd=Math.min(dt,KG.length),pob=lar*(1+plus/100),d0=parseD(f),rows=[];
-  let dia=1;
-  for(const[cod,usa] of LIN[tipo]){
-    for(let j=0;j<usa&&dia<=nd;j++,dia++){
-      const d=new Date(d0);d.setDate(d0.getDate()+dia-1);
-      const kg=pob*sob(dia)/100/100000*KG[dia-1];
-      rows.push({dia,d,lin:tipo+' '+cod,kg,s:sacoP(kg)});
-    }
+  let dia=1;const base=pBase(),lin=k=>pAlt[k]&&pEs(pAlt[k])?pAlt[k]:base[k-1];
+  for(;dia<=nd&&lin(dia);dia++){
+    const d=new Date(d0);d.setDate(d0.getDate()+dia-1);
+    const kg=pob*sob(dia)/100/100000*KG[dia-1];
+    rows.push({dia,d,lin:lin(dia),kg,s:sacoP(kg),ed:lin(dia)!==base[dia-1]});
   }
   const nAl=rows.length;
   if(bioPlan)for(;dia<=Math.min(dt,BIO_MAX);dia++){const d=new Date(d0);d.setDate(d0.getDate()+dia-1);rows.push({dia,d,lin:'',kg:0,s:0})}
-  pPlan={rows,pob,nAl};
+  const mar=[...new Set(rows.filter(x=>x.lin).map(x=>pMarca(x.lin)))],nEd=rows.filter(x=>x.ed).length;
+  pPlan={rows,pob,nAl,nom:mar.join(' + '),arch:mar.join('-')};
+  const ops=x=>Object.keys(LIN).map(m=>`<optgroup label="${m}">${LIN[m].map(([c])=>`<option${m+' '+c===x?' selected':''}>${m} ${c}</option>`).join('')}</optgroup>`).join('');
+  const sg=x=>{if(x.dia!==pUlt||!x.lin||x.dia>=nAl)return'';const o=pSigue(x.dia,x.lin);return rows.slice(x.dia,nAl).every(y=>y.lin===o[y.dia])?'':`<button type="button" class="sg" data-d="${x.dia}">Seguir con ${pMarca(x.lin)} desde el día ${x.dia}</button>`};
   const cb=bioPlan,trat=r=>cb?`<span class="tr">${(cb.dias[r.dia]||[]).map(a=>`<span>${a[0]} <strong>${nq(a[1])} ${a[2]}</strong></span>`).join('')}</span>`:'';
-  $('pOut').innerHTML=`<div class="mini p5${cb?' p6':''}"><div class="r h"><span>Día</span><span>Fecha</span><span>${cb?'Alimento':'Tipo alimento'}</span><span>Kg</span><span>Sacos</span>${cb?'<span>Tratamiento</span>':''}</div>${rows.map(r=>`<div class="r${r.lin?' n'+r.lin.slice(-1):''}"><i>${r.dia}</i><span>${r.d.getDate()} ${MES[r.d.getMonth()]}</span><span class="tp ${tipo}">${r.lin||'–'}</span><b>${r.lin?n(r.kg,0):'–'}</b><b class="s">${r.lin?n(r.s,r.s%1?1:0):'–'}</b>${trat(r)}</div>`).join('')}${cb&&Object.keys(cb.tot).length?`<div class="ln"><span>Total biorremediación (${n(cb.ha,2)} ha)</span>${Object.entries(cb.tot).map(([k,v])=>`<span>${k}: ${nq(v[0])} ${v[1]}</span>`).join('')}</div>`:''}</div>${cb?'':'<p class="note">Elija sector y piscina para agregar el tratamiento de biorremediación.</p>'}${dt>KG.length?'<p class="note">La tabla de alimento llega hasta el día '+KG.length+(cb?' y la biorremediación hasta el día '+BIO_MAX:'')+'.</p>':''}`;
+  $('pOut').innerHTML=`<div class="pv">${nEd?`<span>${nEd===1?'1 día cambiado':nEd+' días cambiados'}</span><button type="button" id="pVol">Volver a ${tipo}</button>`:'<span>Toque el alimento de un día para cambiarlo.</span>'}</div><div class="mini p5${cb?' p6':''}"><div class="r h"><span>Día</span><span>Fecha</span><span>${cb?'Alimento':'Tipo alimento'}</span><span>Kg</span><span>Sacos</span>${cb?'<span>Tratamiento</span>':''}</div>${rows.map(r=>`<div class="r${r.lin?' n'+r.lin.slice(-1):''}${r.ed?' ed':''}"><i>${r.dia}</i><span>${r.d.getDate()} ${MES[r.d.getMonth()]}</span><span class="tp ${r.lin?pMarca(r.lin):''}">${r.lin?`<em>${r.lin}</em><select data-d="${r.dia}" aria-label="Alimento del día ${r.dia}">${ops(r.lin)}</select>`:'–'}</span><b>${r.lin?n(r.kg,0):'–'}</b><b class="s">${r.lin?n(r.s,r.s%1?1:0):'–'}</b>${trat(r)}${sg(r)}</div>`).join('')}${cb&&Object.keys(cb.tot).length?`<div class="ln"><span>Total biorremediación (${n(cb.ha,2)} ha)</span>${Object.entries(cb.tot).map(([k,v])=>`<span>${k}: ${nq(v[0])} ${v[1]}</span>`).join('')}</div>`:''}</div>${cb?'':'<p class="note">Elija sector y piscina para agregar el tratamiento de biorremediación.</p>'}${dt>KG.length?'<p class="note">La tabla de alimento llega hasta el día '+KG.length+(cb?' y la biorremediación hasta el día '+BIO_MAX:'')+'.</p>':''}`;
 }
 pIds.forEach(k=>$(k).addEventListener('input',pCalc));
+const pFoco=d=>{const e=$('pOut').querySelector('select[data-d="'+d+'"]');if(e)e.focus({preventScroll:true})};
+$('pOut').addEventListener('change',e=>{const d=+e.target.dataset.d;if(!d)return;pPon({[d]:e.target.value});pUlt=d;pCalc();pFoco(d)});
+$('pOut').addEventListener('click',e=>{
+  if(e.target.id==='pVol'){pAlt={};pUlt=0;pCalc();return}
+  if(e.target.classList.contains('sg')){const d=+e.target.dataset.d;pPon(pSigue(d,pPlan.rows[d-1].lin));pUlt=0;pCalc();pFoco(d)}
+});
 $('pFecha').addEventListener('change',pCalc);
 $('pAC').addEventListener('change',()=>{pPisc();pCalc()});$('pPis').addEventListener('change',pCalc);
-document.querySelectorAll('#pTipo button').forEach(b=>b.addEventListener('click',()=>{setTipo(b.dataset.t);pCalc()}));
-$('pReset').addEventListener('click',()=>{['pLarva','pPlus','pDias'].forEach(k=>$(k).value='');$('pFecha').value=hoy;$('pPis').value='';$('pMsg').textContent='';pCalc()});
+document.querySelectorAll('#pTipo button').forEach(b=>b.addEventListener('click',()=>{setTipo(b.dataset.t);pAlt={};pUlt=0;pCalc()}));
+$('pReset').addEventListener('click',()=>{['pLarva','pPlus','pDias'].forEach(k=>$(k).value='');$('pFecha').value=hoy;$('pPis').value='';$('pMsg').textContent='';pAlt={};pUlt=0;pCalc()});
 $('pCopy').addEventListener('click',()=>{if(!pPlan){$('pMsg').textContent='Complete los datos antes de descargar.';return}
   try{const f=$('pFecha').value,d0=parseD(f);
-    const doc=pdfDoc('Precría - '+tipo,[['Siembra',fmtD(d0)+' '+d0.getFullYear()],['Larva sembrada',n(vInt('pLarva'),0)],['% plus',n(val('pPlus')||0,1)+' %'],['Población',n(pPlan.pob,0)],['Días',String(pPlan.rows.length)],['Saco','25 kg'],...(pHa()?[['Sector',$('pAC').value],['Piscina',$('pPis').value+' ('+n(pHa(),2)+' ha)']]:[])],
+    const doc=pdfDoc('Precría - '+pPlan.nom,[['Siembra',fmtD(d0)+' '+d0.getFullYear()],['Larva sembrada',n(vInt('pLarva'),0)],['% plus',n(val('pPlus')||0,1)+' %'],['Población',n(pPlan.pob,0)],['Días',String(pPlan.rows.length)],['Saco','25 kg'],...(pHa()?[['Sector',$('pAC').value],['Piscina',$('pPis').value+' ('+n(pHa(),2)+' ha)']]:[])],
       [{h:'Día',w:12},{h:'Fecha',w:27},{h:'Alimento',w:32,b:1},{h:'Kg',w:14,r:1,b:1},{h:'Sacos',w:17,r:1,b:1,acc:1},...(bioPlan?[{h:'Tratamiento',w:76,fs:9}]:[])],
       pPlan.rows.map(r=>[r.dia,fmtD(r.d),r.lin||'-',r.lin?n(r.kg,0):'-',r.lin?n(r.s,r.s%1?1:0):'-',...(bioPlan?[(bioPlan.dias[r.dia]||[]).map(a=>a[0]+' '+nq(a[1])+' '+a[2]).join(' + ')]:[])]),{i:2,c:()=>[26,43,74],f:r=>NUMC[r[2].slice(-1)]},
       bioPlan&&Object.keys(bioPlan.tot).length&&{t:'Total biorremediación ('+n(bioPlan.ha,2)+' ha)',cols:[{h:'Producto',w:60,b:1},{h:'Cantidad',w:40,r:1,b:1}],rows:Object.entries(bioPlan.tot).map(([k,v])=>[k,nq(v[0])+' '+v[1]])});
-    bajar(doc,'Precria_'+(pHa()?($('pAC').value+'_'+$('pPis').value).replace(/[ .]/g,'')+'_':'')+tipo+'_'+f+'.pdf','pMsg')}catch(e){$('pMsg').textContent='No se pudo generar el PDF. Revise su conexión e intente de nuevo.'}});
-const po=restore('sp2-precria',pIds);setTipo(po&&po.tipo||'Lorica');if(po&&HAS[po.ac])$('pAC').value=po.ac;pPisc();if(po&&po.pis&&HAS[$('pAC').value].some(x=>x[0]===po.pis))$('pPis').value=po.pis;miles($('pLarva'));miles($('pDias'));
+    bajar(doc,'Precria_'+(pHa()?($('pAC').value+'_'+$('pPis').value).replace(/[ .]/g,'')+'_':'')+pPlan.arch+'_'+f+'.pdf','pMsg')}catch(e){$('pMsg').textContent='No se pudo generar el PDF. Revise su conexión e intente de nuevo.'}});
+const po=restore('sp2-precria',pIds);setTipo(po&&po.tipo||'Lorica');if(po&&po.alt)Object.entries(po.alt).forEach(([d,x])=>{if(d>0&&/^\p{L}+ #\d+$/u.test(x))pAlt[d]=x});if(po&&HAS[po.ac])$('pAC').value=po.ac;pPisc();if(po&&po.pis&&HAS[$('pAC').value].some(x=>x[0]===po.pis))$('pPis').value=po.pis;miles($('pLarva'));miles($('pDias'));
 if(!$('pFecha').value)$('pFecha').value=hoy;
 pCalc();
 
