@@ -187,32 +187,30 @@ select:focus-visible{outline:3px solid var(--cel);outline-offset:2px}
 .chips button small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
 .chips button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:#fff}
 .chips button[aria-pressed=true] small{color:#cfe0ff}
-.kpi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.kpi div{background:var(--panel);border-radius:12px;padding:14px}
-.kpi span{display:block;font-size:13px;font-weight:600;color:var(--mut)}
-.kpi b{display:block;font-family:"Space Grotesk","Segoe UI",sans-serif;font-size:28px;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
-.kpi div.main{border-top:4px solid #E4B24C}
-.kpi small{display:block;font-size:12px;line-height:1.35;color:var(--mut);margin-top:4px}
+.kpi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.kpi div{background:var(--panel);border-radius:10px;padding:7px 10px 8px}
+.kpi span{display:block;font-size:12.5px;line-height:1.3;font-weight:600;color:var(--mut)}
+.kpi b{display:block;font-family:"Space Grotesk","Segoe UI",sans-serif;font-size:21px;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpi div.main{border-top:3px solid #E4B24C}
+.kpi small{display:block;font-size:12px;line-height:1.3;color:var(--mut);margin-top:1px}
 .kpi small.rv{color:light-dark(#b3261e,#ff9a90);font-weight:600}
-#rFc{margin-top:10px}
-.pob{background:var(--panel);border-radius:12px;border-top:4px solid #E4B24C;margin-bottom:14px;padding:14px}
+#rFc{margin-top:8px}
+#rFe{font-size:13px;line-height:1.45;margin:8px 0 0}#rFe p{margin:0 0 4px}
+.pob{background:var(--panel);border-radius:10px;border-top:3px solid #E4B24C;padding:7px 10px 8px}
 .pob summary{cursor:pointer;list-style:none}
 .pob summary::-webkit-details-marker{display:none}
-.pob span{font-size:13px;font-weight:600;color:var(--mut)}
+.pob span{font-size:12.5px;line-height:1.3;font-weight:600;color:var(--mut)}
 .pob summary span,.pob summary b,.pob summary small{display:block}
-.pob b{font-family:"Space Grotesk","Segoe UI",sans-serif;font-size:28px;line-height:1.25;color:var(--ink);font-variant-numeric:tabular-nums}
-.pob small{font-size:12px;color:var(--mut)}
+.pob b{display:block;font-family:"Space Grotesk","Segoe UI",sans-serif;font-size:21px;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
+.pob small{display:block;font-size:12px;line-height:1.3;color:var(--mut);margin-top:1px}
 .pob div{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-top:1px solid rgba(128,128,128,.25);padding-top:8px;margin-top:8px;color:var(--ink);font-variant-numeric:tabular-nums}
 .pob p{margin:8px 0 0;font-size:13px;color:var(--mut)}
-#bPob:not(:empty){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}
+#bPob:not(:empty){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
 #bPob>*{margin:0}
-#bPob>.card.empty{display:flex;align-items:center;justify-content:center;padding:14px;font-size:14px}
 #bPob>details[open],#bPob>details[open]+*{grid-column:1/-1}
-#bPob .fca>small{display:block;margin-top:4px}#bPob summary b{font-size:25px}
-.fca h3{margin:0;font-size:13px;font-weight:600;color:var(--mut);font-family:inherit}
-.fca div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:baseline}
-.fca div b{font-size:24px}
-.fca div small{grid-column:1/-1}
+.fca h3{margin:0;font-size:12.5px;line-height:1.3;font-weight:600;color:var(--mut);font-family:inherit}
+.fca .dos{font-size:17px;line-height:1.35;letter-spacing:-.01em}.fca b i{font-style:normal;font-weight:500;color:var(--mut)}.fca b em{font:600 11.5px/1 Inter,system-ui,sans-serif;color:var(--mut);white-space:nowrap}
+.fca p{margin:2px 0 0;font-size:12.5px;line-height:1.3}
 .fca small.rv{color:#C62828;font-weight:600}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fca small.rv{color:#FF8A80}}
 :root[data-theme=dark] .fca small.rv{color:#FF8A80}
@@ -397,7 +395,7 @@ function rPisc(p){
 function rFC(){
   const ac=$('rAC').value,p=$('rPis').value;rFca=null;
   try{localStorage.setItem('sp2-dosis-ps',JSON.stringify({ac,p}))}catch(e){}
-  const box=$('rFc');if(!box||!rRes)return;
+  const box=$('rFc');if(!box||!rRes)return;$('rFe').replaceChildren();
   const pinta=(a,na,b,nb,mal)=>{box.replaceChildren(...[['FCA al día 7',a,na,1],['Libras/ha al día 7',b,nb]].map(([t,v,l,m])=>{const d=el('div',null,m?'main':'');d.append(el('span',t),el('b',v));l.forEach(x=>d.append(el('small',x)));if(m&&mal)d.append(el('small',mal,'rv'));return d}))};
   if(!p)return pinta('–',['Elija sector y piscina'],'–',['Elija sector y piscina']);
   const r=rRes,ha=SEC[ac][p-1],b0=r.n0*r.w0/1000*LB,b7=r.nf*r.wf/1000*LB,dm=f=>{const q=parseD(f);return q.getDate()+' '+MES[q.getMonth()]};
@@ -417,6 +415,10 @@ function rFC(){
   if(!nueva&&c.sinD)mal.push((c.sinD===1?'Falta 1 día':'Faltan '+c.sinD+' días')+' de dosis entre el '+dm(masD(c.uA.cor,1))+' y el '+dm(D)+': el FCA real sería mayor.');
   if(!nueva&&c.sospecha)mal.push('Posible siembra nueva. Vea Producción.');
   rFca={ac,p,f:f7,lh,mal:mal.join(' ')};pinta(f7,na,lh,nl,mal.join(' '));
+  const e=x=>n(Math.round(x),0),pp=pes>0?' + '+e(pes)+' lb pescadas':'';
+  $('rFe').replaceChildren(...[
+    nueva?null:'FCA al inicio '+n(ac0/(b0+pes),2)+' = '+e(ac0)+' lb de alimento (de la siembra al '+dm(D)+') ÷ '+(pp?'(':'')+e(b0)+' lb de biomasa'+(pp?pp+')':'')+'. Biomasa: '+n(r.n0,0)+' animales × '+n(r.w0,2)+' g.',
+    'FCA al día 7 '+f7+' = '+(nueva?'':'('+e(ac0)+' + ')+e(r.tot*LB)+' lb'+(nueva?' de alimento':' de esta semana)')+' ÷ '+(pp?'(':'')+e(b7)+' lb de biomasa'+(pp?pp+')':'')+'.'].filter(Boolean).map(x=>el('p',x)));
 }
 function rCalc0(){
   store('sp2-bw-rapida',rIds);
@@ -432,7 +434,7 @@ function rCalc0(){
   rPlan=rows;rRes={tab:nomT(kt),g,nf,prom,tot:prom*7,f,w0,wf,n0};
   $('rOut').innerHTML=`<div class="mini"><div class="r h"><span>Día</span><span>Fecha</span><span>Kg alimento</span><span># Sacos</span></div>${rows.map((r,i)=>`<div class="r"><i>${i+1}</i><span>${fmtD(r.d)}</span><b>${n(r.k,0)}</b><b class="s">${n(r.s,r.s%1?1:0)}</b></div>`).join('')}</div>
   <p class="note">Peso estimado al día 7: ${n(wf,2)} g · Tabla %BW de ${nomT(kt)}</p>
-  <div class="kpi"><div class="main"><span>Promedio diario (kg)</span><b>${n(Math.round(prom),0)}</b></div><div><span>Total semana (kg)</span><b>${n(Math.round(prom*7),0)}</b></div></div><div class="kpi" id="rFc"></div>`;
+  <div class="kpi"><div class="main"><span>Promedio diario (kg)</span><b>${n(Math.round(prom),0)}</b></div><div><span>Total semana (kg)</span><b>${n(Math.round(prom*7),0)}</b></div></div><div class="kpi" id="rFc"></div><div class="note" id="rFe"></div>`;
 }
 rIds.forEach(k=>$(k).addEventListener('input',rCalc));
 $('rFecha').addEventListener('change',rCalc);
@@ -616,15 +618,15 @@ function bRat(){
   const ps=String(bPis);let c=null,g=null;prod(bAc,D,bRes&&{pis:ps,n:bRes.anim,w:bRes.w}).forEach(q=>q.m.forEach(x=>{if(x.pis===ps&&(!c||x.sie>c.sie)){c=x;g=q}}));
   if(!c)return nada(enPre(bAc,ps,D)?'En el corte está como precría.':'Sin corte semanal para esta piscina.');
   const dm=f=>{const q=parseD(f);return q.getDate()+' '+MES[q.getMonth()]},ff=dm(D),f2=x=>x==null?'–':n(x,2),pc=x=>x==null?'–':n(x*100,0)+' %',ord=l=>[...new Set(l)].sort((a,b)=>(+a||99)-(+b||99)).join(', ');
-  const d=caja('bDias','Días de cultivo');d.append(el('b',n(c.dias,0)),el('small',(c.cerrada?'Ciclo cerrado · ':'Al '+ff+' · ')+'Siembra: '+dm(c.sie)+' '+c.sie.slice(0,4)));
-  if(g.r!==c)d.append(el('small','Desde la madre (Ps '+g.r.pis+'): '+n(difD(g.r.sie,D),0)+' días'));
+  const d=caja('bDias','Días de cultivo');d.append(el('b',n(c.dias,0)),el('small','Siembra: '+dm(c.sie)+' '+c.sie.slice(0,4)+(c.cerrada?' · cerrado':'')));
+  if(g.r!==c)d.append(el('small','Madre (Ps '+g.r.pis+'): '+n(difD(g.r.sie,D),0)+' días'));
   const pone=c.cerrada||bRes,pide='Ingrese peso y alimento',mal=g.m.filter(x=>x.sospecha||x.sC>1).map(x=>x.pis),v={};
   [['bSob','Sobrevivencia','sC',pc,c.can==null?'cantidad de siembra':'',g.base==null?'Falta la cantidad de siembra de la Ps '+g.r.pis:''],['bFc','FCA al '+ff,'fC',f2,c.alim==null?'alimento del corte':'','']].forEach(([id,t,k,fm,f1,f3])=>{
-    const q=caja(id,t),fila=(a,x,nota)=>{const f=el('div');f.append(el('span',a),el('b',fm(x)));if(x==null&&nota)f.append(el('small',nota));q.append(f)};
-    const p=pone?c[k]:null,h=pone?g[k]:null;v[k]=[fm(p),fm(h)];
-    fila('Piscina '+c.pis,p,pone?(f1?'Falta: '+f1:c.sinPP?'Falta el peso de pesca':''):pide);
-    fila('Global',h,pone?(g.fal[k].length?'Falta dato: Ps '+ord(g.fal[k]):f3):'');
-    q.append(el('small',g.m.length>1?'Global: Ps '+ord(g.m.map(x=>x.pis)):'Global: esta piscina no tiene transferencias.'));
+    const q=caja(id,t),p=pone?c[k]:null,h=pone?g[k]:null,b=el('b',fm(p).replace(' %','%')+' ','dos');v[k]=[fm(p),fm(h)];
+    b.append(el('i','/ '),fm(h).replace(' %','%')+' ',el('em','global'));q.append(b);
+    const nt=[...new Set([p==null?pone?(f1?'Falta: '+f1:c.sinPP?'Falta el peso de pesca':''):pide:'',h==null?pone?(g.fal[k].length?'Global, falta dato: Ps '+ord(g.fal[k]):f3):pide:''])].filter(Boolean);
+    nt.forEach(x=>q.append(el('small',x)));
+    if(g.m.length>1)q.append(el('small','Global: Ps '+ord(g.m.map(x=>x.pis))));
     if(pone&&mal.length)q.append(el('small','Por revisar: Ps '+ord(mal)+'. Vea Producción.','rv'));
   });
   bFca={ff,ps:c.pis,dias:c.dias,s:v.sC,f:v.fC,m:ord(g.m.map(x=>x.pis)),mal:ord(mal)};
@@ -637,15 +639,15 @@ function bPob(){
   bListo=true;bRat();
 }
 function bPobC(box){
-  const vacio=t=>box.append(el('div',t,'card empty'));
-  if(!gRows.length)return vacio('Población: aún no hay datos cargados.');
+  const vacio=t=>{const d=el('div',null,'pob fca');d.append(el('h3','Población'),el('p',t));box.append(d)};
+  if(!gRows.length)return vacio('Aún no hay datos cargados.');
   const col=h=>gHead.findIndex(x=>String(x).trim().toLowerCase()===h),kp=col('población'),kw=col('peso');
   const l=gRows.filter(r=>r.ac===bAc&&+r.pis===bPis&&num(r.c[kp])!=null).sort((a,b)=>a.f<b.f?1:-1);
-  if(!l.length)return vacio('Sin población registrada para esta piscina.');
+  if(!l.length)return vacio('Sin registro para esta piscina.');
   const fec=r=>{const d=parseD(r.f);return d.getDate()+' '+MES[d.getMonth()]+' '+d.getFullYear()},pes=r=>{const u=gRows.filter(x=>x.ac===r.ac&&x.pis===r.pis&&x.f<=r.f&&num(x.c[kw])!=null).sort((a,b)=>a.f<b.f?1:-1)[0];if(!u)return 'sin dato';return u.c[kw]+' g'},pob=r=>n(Math.round(num(r.c[kp])),0);
   bUlt={fec:fec(l[0]),pes:pes(l[0]),pob:pob(l[0])};
   const d=el('details',null,'pob'),s=el('summary');
-  s.append(el('span','Población al '+fec(l[0])+' · Peso: '+pes(l[0])),el('b',pob(l[0])),el('small',l.length>1?'camarones · toque para ver anteriores ('+(l.length-1)+')':'camarones · toque para ver el historial'));
+  s.append(el('span','Población al '+fec(l[0])+' · Peso: '+pes(l[0])),el('b',pob(l[0])),el('small',l.length>1?'Ver anteriores ('+(l.length-1)+')':'Ver historial'));
   d.append(s);
   if(l.length===1)d.append(el('p','No hay otras poblaciones registradas.'));
   else l.slice(1).forEach(r=>{const f=el('div');f.append(el('span',fec(r)+' · '+pes(r)),el('strong',pob(r)));d.append(f)});
