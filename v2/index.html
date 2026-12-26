@@ -195,7 +195,6 @@ select:focus-visible{outline:3px solid var(--cel);outline-offset:2px}
 .kpi small{display:block;font-size:12px;line-height:1.3;color:var(--mut);margin-top:1px}
 .kpi small.rv{color:light-dark(#b3261e,#ff9a90);font-weight:600}
 #rFc{margin-top:8px}
-#rFe{font-size:13px;line-height:1.45;margin:8px 0 0}#rFe p{margin:0 0 4px}
 .pob{background:var(--panel);border-radius:10px;border-top:3px solid #E4B24C;padding:7px 10px 8px}
 .pob summary{cursor:pointer;list-style:none}
 .pob summary::-webkit-details-marker{display:none}
@@ -395,7 +394,7 @@ function rPisc(p){
 function rFC(){
   const ac=$('rAC').value,p=$('rPis').value;rFca=null;
   try{localStorage.setItem('sp2-dosis-ps',JSON.stringify({ac,p}))}catch(e){}
-  const box=$('rFc');if(!box||!rRes)return;$('rFe').replaceChildren();
+  const box=$('rFc');if(!box||!rRes)return;
   const pinta=(a,na,b,nb,mal)=>{box.replaceChildren(...[['FCA al día 7',a,na,1],['Libras/ha al día 7',b,nb]].map(([t,v,l,m])=>{const d=el('div',null,m?'main':'');d.append(el('span',t),el('b',v));l.forEach(x=>d.append(el('small',x)));if(m&&mal)d.append(el('small',mal,'rv'));return d}))};
   if(!p)return pinta('–',['Elija sector y piscina'],'–',['Elija sector y piscina']);
   const r=rRes,ha=SEC[ac][p-1],b0=r.n0*r.w0/1000*LB,b7=r.nf*r.wf/1000*LB,dm=f=>{const q=parseD(f);return q.getDate()+' '+MES[q.getMonth()]};
@@ -415,10 +414,6 @@ function rFC(){
   if(!nueva&&c.sinD)mal.push((c.sinD===1?'Falta 1 día':'Faltan '+c.sinD+' días')+' de dosis entre el '+dm(masD(c.uA.cor,1))+' y el '+dm(D)+': el FCA real sería mayor.');
   if(!nueva&&c.sospecha)mal.push('Posible siembra nueva. Vea Producción.');
   rFca={ac,p,f:f7,lh,mal:mal.join(' ')};pinta(f7,na,lh,nl,mal.join(' '));
-  const e=x=>n(Math.round(x),0),pp=pes>0?' + '+e(pes)+' lb pescadas':'';
-  $('rFe').replaceChildren(...[
-    nueva?null:'FCA al inicio '+n(ac0/(b0+pes),2)+' = '+e(ac0)+' lb de alimento (de la siembra al '+dm(D)+') ÷ '+(pp?'(':'')+e(b0)+' lb de biomasa'+(pp?pp+')':'')+'. Biomasa: '+n(r.n0,0)+' animales × '+n(r.w0,2)+' g.',
-    'FCA al día 7 '+f7+' = '+(nueva?'':'('+e(ac0)+' + ')+e(r.tot*LB)+' lb'+(nueva?' de alimento':' de esta semana)')+' ÷ '+(pp?'(':'')+e(b7)+' lb de biomasa'+(pp?pp+')':'')+'.'].filter(Boolean).map(x=>el('p',x)));
 }
 function rCalc0(){
   store('sp2-bw-rapida',rIds);
@@ -433,8 +428,7 @@ function rCalc0(){
   const k=prom/(base.reduce((a,b)=>a+b,0)/7),rows=base.map((b,i)=>{const d=new Date(d0);d.setDate(d0.getDate()+i);const kg=b*k;return{d,k:Math.round(kg),s:Math.round(kg/SACO*2)/2}});
   rPlan=rows;rRes={tab:nomT(kt),g,nf,prom,tot:prom*7,f,w0,wf,n0};
   $('rOut').innerHTML=`<div class="mini"><div class="r h"><span>Día</span><span>Fecha</span><span>Kg alimento</span><span># Sacos</span></div>${rows.map((r,i)=>`<div class="r"><i>${i+1}</i><span>${fmtD(r.d)}</span><b>${n(r.k,0)}</b><b class="s">${n(r.s,r.s%1?1:0)}</b></div>`).join('')}</div>
-  <p class="note">Peso estimado al día 7: ${n(wf,2)} g · Tabla %BW de ${nomT(kt)}</p>
-  <div class="kpi"><div class="main"><span>Promedio diario (kg)</span><b>${n(Math.round(prom),0)}</b></div><div><span>Total semana (kg)</span><b>${n(Math.round(prom*7),0)}</b></div></div><div class="kpi" id="rFc"></div><div class="note" id="rFe"></div>`;
+  <div class="kpi" style="margin-top:14px"><div class="main"><span>Promedio diario (kg)</span><b>${n(Math.round(prom),0)}</b></div><div><span>Total semana (kg)</span><b>${n(Math.round(prom*7),0)}</b></div></div><div class="kpi" id="rFc"></div>`;
 }
 rIds.forEach(k=>$(k).addEventListener('input',rCalc));
 $('rFecha').addEventListener('change',rCalc);
