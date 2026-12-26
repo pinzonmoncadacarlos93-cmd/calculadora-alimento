@@ -816,7 +816,7 @@ if(document.fullscreenEnabled||document.webkitFullscreenEnabled)$('fs').hidden=f
 $('fs').addEventListener('click',async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{await (de.requestFullscreen||de.webkitRequestFullscreen).call(de)}}catch(e){}});
 }
 </script>
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script>
 /* Portada. La app no contiene datos: el servicio privado de Google revisa usuario y contraseña y envía solo los sectores permitidos. */
 (()=>{
