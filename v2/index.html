@@ -132,7 +132,7 @@ input[type=text]{width:100%;height:48px;border:1.5px solid var(--line);border-ra
 <button type="button" id="fs" aria-label="Pantalla completa" title="Pantalla completa" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </header>
 <nav class="tabs"><a href="#dosis" id="tD">Dosis alimento</a><a href="#biomasa" id="tB">Biomasa</a><a href="#registro" id="tR">Seg. sem</a><a href="#produccion" id="tF">Producción</a><a href="#precria" id="tP">Precría</a></nav>
-<div id="ses" hidden><span id="sesT"></span><button type="button" id="sesS">Salir</button></div>
+<div id="ses" hidden><span id="sesT"></span><a href="#comentarios" id="tC" hidden>Comentarios</a><button type="button" id="sesS">Salir</button></div>
 
 <div id="vD">
 <section class="card">
@@ -283,6 +283,44 @@ main.ancho{padding-bottom:12px}
 </section>
 <section id="gOut"></section>
 <div class="act"><button type="button" class="sec" id="gRef">Actualizar datos</button></div>
+</div>
+<div id="vC" hidden>
+<style>
+#tC{display:inline-flex;align-items:center;height:34px;border-radius:8px;border:1.5px solid var(--line);color:var(--ink);font-size:13px;font-weight:600;padding:0 10px;text-decoration:none;white-space:nowrap}
+#tC[hidden]{display:none}#tC[aria-current]{background:var(--azul);border-color:var(--azul);color:#fff}
+.mo{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.mo button{min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:0 12px;cursor:pointer}
+.mo button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:#fff}
+#cTx{width:100%;min-height:84px;border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;background:transparent;color:var(--ink);font:inherit;font-size:16px;line-height:1.4;resize:vertical}
+#cTx:focus-visible{outline:3px solid var(--cel);outline-offset:2px}
+.cb{display:flex;gap:8px}.cb button{height:48px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;padding:0 16px}#cG{flex:1;border:0;background:var(--azul);color:#fff}#cX{border:1.5px solid var(--line);background:transparent;color:var(--ink)}
+.cl{background:var(--panel);border-radius:12px;padding:2px 14px;margin-bottom:14px}.cl>div{padding:11px 0;border-top:1px solid var(--line)}.cl>div:first-child{border-top:0}
+.cl p{margin:0;font-size:15px;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}.cl small{display:block;font-size:12.5px;line-height:1.4;color:var(--mut)}.cl small.rv{color:light-dark(#b3261e,#ff9a90);font-weight:600}
+.cl button{min-height:40px;margin:4px 14px 0 0;border:0;background:none;color:light-dark(#0B3D91,#9fe3f1);font:inherit;font-size:14px;font-weight:600;text-decoration:underline;padding:0;cursor:pointer}
+.ct{margin:18px 0 10px;font-size:17px;color:var(--ink)}
+#cD{padding:0 16px}#cD summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;font-weight:600;font-size:16px;color:var(--ink)}#cD summary::-webkit-details-marker{display:none}#cD summary::after{content:"+";font-size:24px;font-weight:500;color:var(--mut)}#cD[open] summary::after{content:"–"}
+</style>
+<details class="card" id="cD">
+<summary>Agregar comentario</summary>
+<div class="row">
+<div class="f"><label for="cAC">Sector</label><select id="cAC"></select></div>
+<div class="f"><label for="cPis">Piscina</label><select id="cPis"></select></div>
+</div>
+<div class="f"><label for="cFe">Día</label><select id="cFe"></select></div>
+<label id="cMl">Motivo</label>
+<div class="mo" id="cMo" role="group" aria-labelledby="cMl"></div>
+<div class="f"><label for="cTx" id="cTl">Detalle (opcional)</label><textarea id="cTx" maxlength="300"></textarea></div>
+<div class="cb"><button type="button" id="cG">Guardar comentario</button><button type="button" id="cX" hidden>Cancelar</button></div>
+<p class="note" id="cMsg" role="status"></p>
+</details>
+<h2 class="ct">Comentarios registrados</h2>
+<section class="card">
+<div class="row">
+<div class="f"><label for="cFa">Sector</label><select id="cFa"></select></div>
+<div class="f"><label for="cFp">Piscina</label><select id="cFp"></select></div>
+</div>
+<div class="f"><label for="cFd">Período</label><select id="cFd"><option value="0">Hoy</option><option value="6" selected>Últimos 7 días</option><option value="29">Últimos 30 días</option><option value="90">Últimos 90 días</option></select></div>
+</section>
+<section id="cOut"></section>
 </div>
 <div id="vF" hidden>
 <section class="card">
@@ -560,7 +598,7 @@ $('bCopy').addEventListener('click',()=>{if(!bRes){$('bMsg').textContent='Comple
     bajar(doc,'Biomasa_'+bAc.replace(' ','')+'_P'+bPis+'_'+hoy+'.pdf','bMsg')}catch(e){$('bMsg').textContent='No se pudo generar el PDF. Revise su conexión e intente de nuevo.'}});
 
 /* Navegación y pantalla completa */
-function route(){const v=location.hash==='#precria'?'P':location.hash==='#biomasa'?'B':location.hash==='#registro'?'R':location.hash==='#produccion'?'F':'D';['D','P','B','R','F'].forEach(k=>{$('v'+k).hidden=k!==v;if(k===v)$('t'+k).setAttribute('aria-current','page');else $('t'+k).removeAttribute('aria-current')})}
+function route(){const v=location.hash==='#precria'?'P':location.hash==='#biomasa'?'B':location.hash==='#registro'?'R':location.hash==='#produccion'?'F':location.hash==='#comentarios'?'C':'D';['D','P','B','R','F','C'].forEach(k=>{$('v'+k).hidden=k!==v;if(k===v)$('t'+k).setAttribute('aria-current','page');else $('t'+k).removeAttribute('aria-current')})}
 addEventListener('hashchange',route);route();
 
 /* Hoja Registro: lee "Seguimiento diario G.F." con el conector de Google Sheets */
@@ -591,12 +629,13 @@ function gDraw(){
   [tit(0,'Fecha'),'Día',tit(K.dosis,'Dosis'),tit(K.modo,'Modo'),tit(K.lim,'Límite'),tit(K.sp,'S/P'),tit(K.sr,'S/R'),tit(K.peso,'Peso'),tit(K.inc,'Incr.'),tit(K.sem,'Incr sem.'),'Observ.'].forEach(x=>h.append(el('th',x)));
   const dosis=[];
   rows.forEach(r=>{const d=parseD(r.f),c=r.c,tr=body.insertRow(),ds=num(c[K.dosis]),lm=num(c[K.lim]),md=String(c[K.modo]||'').trim();if(ds!=null)dosis.push(ds);
-    [[d.getDate()+' '+MES[d.getMonth()]],[G_DIA[d.getDay()].slice(0,3)],[ds!=null?n(ds,ds%1&&ds<1000?1:0):''],[md?({'súper agresivo':'S.agr.','agresivo':'Agr.','normal':'Norm.','económico':'Econ.','híbrido':'Híbr.'}[md.toLowerCase()]||md):''],[lm!=null?n(lm,0):''],[c[K.sp],sobC(c[K.sp])],[c[K.sr],sobC(c[K.sr])],[c[K.peso]],[c[K.inc],num(c[K.inc])<0?'mal':''],[c[K.sem],num(c[K.sem])<0?'mal':c[K.sem]?'sem':''],[c[K.obs],'obs']].forEach(([v,cls])=>tr.append(el('td',v||'',cls)));});
+    [[d.getDate()+' '+MES[d.getMonth()]],[G_DIA[d.getDay()].slice(0,3)],[ds!=null?n(ds,ds%1&&ds<1000?1:0):''],[md?({'súper agresivo':'S.agr.','agresivo':'Agr.','normal':'Norm.','económico':'Econ.','híbrido':'Híbr.'}[md.toLowerCase()]||md):''],[lm!=null?n(lm,0):''],[c[K.sp],sobC(c[K.sp])],[c[K.sr],sobC(c[K.sr])],[c[K.peso]],[c[K.inc],num(c[K.inc])<0?'mal':''],[c[K.sem],num(c[K.sem])<0?'mal':c[K.sem]?'sem':''],[[c[K.obs],cDe(r.f,r.ac,r.pis).length?'Ver nota':''].filter(Boolean).join(' · '),'obs']].forEach(([v,cls])=>tr.append(el('td',v||'',cls)));});
   const tr=body.insertRow(),lb=el('td','Mediana'),md=mediana(dosis);lb.colSpan=2;tr.append(lb,el('td',md!=null?n(Math.round(md),0):'–','prom'));
   const fin=el('td','');fin.colSpan=8;tr.append(fin);
   const sc=el('div',null,'sc');sc.append(t);
   const nota=el('p','Mediana de '+dosis.length+' de '+rows.length+' días con dosis.','note');
-  $('gOut').replaceChildren(sc,nota);
+  const cs=cLista.filter(k=>!k.pb&&k.ac===$('gAC').value&&(k.p===$('gPis').value||k.p===TODAS)&&k.f>=i&&k.f<=f).sort((a,b)=>a.f<b.f?-1:1);
+  $('gOut').replaceChildren(sc,nota);if(cs.length){const d=el('div',null,'cl');d.append(...cs.map(k=>cItem(k,false,false)));$('gOut').append(el('h3','Comentarios de esas fechas','ct'),d)}
 }
 /* Biomasa: última población registrada en la hoja, con historial */
 let bUlt=null;
@@ -809,15 +848,74 @@ function fDraw(){
   }));
 }
 $('fAC').addEventListener('change',fDraw);$('fFec').addEventListener('change',()=>{fTocada=true;fDraw()});
+/* Comentarios diarios de alimentación. Se graban en la pestaña "Comentarios" de la hoja; nunca en el registro diario */
+const N=X.notas,TODAS='TODAS';let cEd=null,cMot='',cLista=[];
+const cPs=p=>p===TODAS?'Todo el sector':pNom(p),cDia=k=>{const d=new Date();d.setDate(d.getDate()-k);return iso(d)};
+const cEr={permiso:'No se envió: ese sector no es suyo.',plazo:'No se envió: la fecha tiene más de 7 días.',tarde:'No se guardó el cambio: solo se puede corregir el mismo día.',dato:'No se envió: el motivo o la piscina ya no existe en la hoja.'};
+/* Lo enviado más lo que aún está en el teléfono */
+function cTodo(){const P=N.pend(),m=new Map(N.lista().map(k=>[k.id||k.f+k.ac+k.p+k.h,k]));P.forEach(o=>{const v=m.get(o.k.id);if(o.a==='borrar'){if(v)m.set(o.k.id,{...v,pb:1,er:o.er})}else m.set(o.k.id,{...o.k,n:N.nombre(),h:o.k.h||(v&&v.h),mio:true,pe:1,er:o.er})});return[...m.values()]}
+const cDe=(f,ac,p)=>cLista.filter(k=>!k.pb&&k.f===f&&k.ac===ac&&(k.p===p||k.p===TODAS));
+function cOps(sel,ac,pri){const v=sel.value;sel.replaceChildren(...pri,...(HAS[ac]||[]).map(x=>new Option(pNom(x[0]),x[0])));if([...sel.options].some(o=>o.value===v))sel.value=v}
+function cMotivos(){$('cMo').replaceChildren(...N.motivos().map(m=>{const b=el('button',m);b.type='button';b.setAttribute('aria-pressed',m===cMot);b.addEventListener('click',()=>{cMot=m;cMotivos();if(m==='Otro')$('cTx').focus()});return b}));$('cTl').textContent=cMot==='Otro'?'Escriba el motivo':'Detalle (opcional)'}
+function cFechas(ex){const l=[['Hoy',0],['Ayer',1],['Anteayer',2]].map(([t,k])=>[t+', '+fmtD(parseD(cDia(k))),cDia(k)]);if(ex&&!l.some(x=>x[1]===ex))l.push([fmtD(parseD(ex)),ex]);const v=ex||$('cFe').value;$('cFe').replaceChildren(...l.map(x=>new Option(x[0],x[1])));if(l.some(x=>x[1]===v))$('cFe').value=v}
+function cLimpia(){cEd=null;cMot='';$('cTx').value='';$('cPis').value='';$('cX').hidden=true;$('cG').textContent='Guardar comentario';cFechas(cDia(0));cMotivos()}
+function cItem(k,conPs,acc){
+  const d=el('div'),p=el('p');p.append(el('strong',k.m==='Otro'?k.c:k.m),k.m!=='Otro'&&k.c?' · '+k.c:'');
+  d.append(el('small',fmtD(parseD(k.f))+(conPs?' · '+k.ac+' · '+cPs(k.p):k.p===TODAS?' · Todo el sector':'')),p);
+  const hh=String(k.h||'').match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d)/);
+  d.append(el('small',k.n+(hh?' · registrado '+(hh[1]===k.f?'':fmtD(parseD(hh[1]))+' ')+hh[2]:'')));
+  if(k.er)d.append(el('small',cEr[k.er]||'No se envió.','rv'));else if(k.pb)d.append(el('small','Se borrará cuando haya conexión.'));else if(k.pe)d.append(el('small','Pendiente de enviar: guardado en este teléfono.','rv'));
+  if(acc&&k.mio){const bt=(t,f)=>{const b=el('button',t);b.type='button';b.addEventListener('click',()=>f(b));d.append(b)};
+    if(k.er)bt('Descartar',()=>{N.quita(k.id);cCarga()});
+    else if(!k.pb&&(!hh||hh[1]===cDia(0))){bt('Corregir',()=>{cEd=k;$('cD').open=true;$('cAC').value=k.ac;cOps($('cPis'),k.ac,cPri());$('cPis').value=k.p;cFechas(k.f);cMot=k.m;cMotivos();$('cTx').value=k.c;$('cG').textContent='Guardar cambios';$('cX').hidden=false;$('cMsg').textContent='';scrollTo(0,0)});
+      bt('Borrar',b=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirmar borrado';setTimeout(()=>{delete b.dataset.c;b.textContent='Borrar'},4000);return}
+        if(k.pe&&!N.lista().some(x=>x.id===k.id))N.quita(k.id);else N.pone({a:'borrar',k:{id:k.id}});if(cEd&&cEd.id===k.id)cLimpia();cCarga();cEnvia('Comentario borrado.')})}}
+  return d;
+}
+const cPri=()=>[new Option('Elegir',''),new Option('Todo el sector',TODAS)];
+function cDraw(){
+  const a=$('cFa').value,p=$('cFp').value,de=cDia(+$('cFd').value),l=cLista.filter(k=>k.f>=de&&(!a||k.ac===a)&&(!p||k.p===p||k.p===TODAS)).sort((x,y)=>x.f<y.f?1:x.f>y.f?-1:String(y.h||'9').localeCompare(String(x.h||'9')));
+  if(!l.length)return $('cOut').replaceChildren(el('div','No hay comentarios en ese período.','card empty'));
+  const c=el('div',null,'cl');c.append(...l.map(k=>cItem(k,true,true)));$('cOut').replaceChildren(c);
+}
+/* Vuelve a leer lista, motivos y sectores; también actualiza Seg. sem */
+function cCarga(){
+  $('tC').hidden=!N.hay();if(!N.hay()){cLista=[];if(location.hash==='#comentarios')location.hash='#dosis';return}
+  cLista=cTodo();const S=Object.keys(HAS),a=$('cAC').value,b=$('cFa').value;
+  $('cAC').replaceChildren(...S.map(k=>new Option(k,k)));if(S.includes(a))$('cAC').value=a;cOps($('cPis'),$('cAC').value,cPri());
+  $('cFa').replaceChildren(...(S.length>1?[new Option('Todos','')]:[]),...S.map(k=>new Option(k,k)));if(S.includes(b))$('cFa').value=b;cOps($('cFp'),$('cFa').value,[new Option('Todas','')]);$('cFp').disabled=!$('cFa').value;
+  if(!cEd)cFechas();if(cMot&&!N.motivos().includes(cMot))cMot='';cMotivos();cDraw();if(gRows.length)gDraw();
+  const h=cLista.filter(k=>k.f===cDia(0)&&!k.pb).length;$('tC').textContent='Comentarios'+(h?' ('+h+' hoy)':'');
+}
+async function cEnvia(ok){
+  if(!N.pend().some(o=>!o.er)){cCarga();return}
+  if(ok)$('cMsg').textContent='Enviando…';
+  try{for(let i=0;i<5&&N.pend().some(o=>!o.er);i++)await N.enviar();cCarga();if(ok)$('cMsg').textContent=N.pend().some(o=>o.er)?'Un comentario no se envió. Revise la lista.':ok}
+  catch(e){if(e.code==='clave')return X.fuera();cCarga();if(ok)$('cMsg').textContent='Sin conexión. Quedó guardado en este teléfono y se enviará al volver la señal.'}
+}
+$('cAC').addEventListener('change',()=>cOps($('cPis'),$('cAC').value,cPri()));
+$('cFa').addEventListener('change',()=>{$('cFp').value='';cOps($('cFp'),$('cFa').value,[new Option('Todas','')]);$('cFp').disabled=!$('cFa').value;cDraw()});
+['cFp','cFd'].forEach(k=>$(k).addEventListener('change',cDraw));
+$('cX').addEventListener('click',()=>{cLimpia();$('cMsg').textContent=''});
+$('cG').addEventListener('click',()=>{
+  const p=$('cPis').value,c=$('cTx').value.replace(/\s+/g,' ').trim(),m=t=>{$('cMsg').textContent=t};
+  if(!p)return m('Elija la piscina.');if(!cMot)return m('Elija el motivo.');if(cMot==='Otro'&&!c)return m('Escriba el motivo.');
+  const id=cEd?cEd.id:crypto.randomUUID?crypto.randomUUID():[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  if(!N.pone({a:'comentar',k:{id,f:$('cFe').value,ac:$('cAC').value,p,m:cMot,c}}))return m('El teléfono no tiene espacio para guardar el comentario.');
+  cLimpia();cCarga();cEnvia('Comentario guardado.');
+});
+$('cD').open=!N.todos();
+addEventListener('online',()=>cEnvia());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)cEnvia()});
 /* Lectura: primero la copia del teléfono (sirve sin señal) y luego los datos nuevos del servicio */
 let gBusy=false;
 const gMsg=t=>{$('gMsg').textContent=t};
 function gHora(x){const d=new Date(x);return isNaN(d)?'':fmtD(d)+', '+d.toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit',hour12:false})}
-function gPoner(d){const w=v=>({payload:{values:v}});if(d.has)hasLoad(d.has);if(d.pre)preLoad(d.pre);if(d.cor.length)cLoad(d.cor);if(d.filas.length)gLoad(w([d.head,...d.filas]));if(d.bw)bwLoad(w(d.bw));gAt=d.at}
+function gPoner(d){const w=v=>({payload:{values:v}});if(d.has)hasLoad(d.has);if(d.pre)preLoad(d.pre);if(d.cor.length)cLoad(d.cor);if(d.filas.length)gLoad(w([d.head,...d.filas]));if(d.bw)bwLoad(w(d.bw));gAt=d.at;cCarga()}
 let gAt=null;
 async function gFetch(){
   if(gBusy)return;gBusy=true;
-  try{gMsg('Datos del '+gHora(gAt)+'. Buscando datos nuevos…');gPoner(await X.leer());gMsg('Datos leídos de la hoja: '+gHora(gAt)+'.')}
+  try{gMsg('Datos del '+gHora(gAt)+'. Buscando datos nuevos…');gPoner(await X.leer());cEnvia();gMsg('Datos leídos de la hoja: '+gHora(gAt)+'.')}
   catch(e){if(e.code==='clave')return X.fuera();gMsg('Sin conexión con el servicio. Se muestran los datos del '+gHora(gAt)+'.')}
   finally{gBusy=false}
 }
@@ -827,7 +925,7 @@ $('gRef').addEventListener('click',gFetch);
 function gAncho(){document.querySelector('main').classList.toggle('ancho',location.hash==='#registro'||location.hash==='#produccion')}
 addEventListener('hashchange',gAncho);gAncho();
 rSel();rListo=true;rCalc();
-gPoner(X.copia);if(X.fresco)gMsg('Datos leídos de la hoja: '+gHora(gAt)+'.');else gFetch();
+gPoner(X.copia);if(X.fresco){gMsg('Datos leídos de la hoja: '+gHora(gAt)+'.');cEnvia()}else gFetch();
 const de=document.documentElement;
 if(document.fullscreenEnabled||document.webkitFullscreenEnabled)$('fs').hidden=false;
 $('fs').addEventListener('click',async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{await (de.requestFullscreen||de.webkitRequestFullscreen).call(de)}}catch(e){}});
@@ -837,7 +935,7 @@ $('fs').addEventListener('click',async()=>{try{if(document.fullscreenElement||do
 <script>
 /* Portada. La app no contiene datos: el servicio privado de Google revisa usuario y contraseña y envía solo los sectores permitidos. */
 (()=>{
-const $=id=>document.getElementById(id),API=window.SP_SERVICIO||'',KS='sp2-sesion',KD='sp2-datos';
+const $=id=>document.getElementById(id),API=window.SP_SERVICIO||'',KS='sp2-sesion',KD='sp2-datos',KP='sp2-pend';
 const err=c=>Object.assign(new Error(c),{code:c}),lee=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},pon=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 async function api(q){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);
@@ -845,18 +943,39 @@ async function api(q){
 }
 let ses=lee(KS),dat=lee(KD);
 /* Copia en el teléfono para trabajar sin señal; si no cabe, la app sigue funcionando con internet */
-const guarda=r=>{dat={nombre:r.nombre,sectores:r.sectores,head:r.head,filas:r.filas,has:r.has,cor:r.cor,bw:r.bw,pre:r.pre,at:r.at};if(!pon(KD,dat))localStorage.removeItem(KD)};
-function salir(aviso){Object.keys(localStorage).filter(k=>k.startsWith('sp2-')).forEach(k=>localStorage.removeItem(k));if(aviso===true)try{sessionStorage.setItem('sp2-av','1')}catch(e){}location.reload()}
+const guarda=r=>{dat={nombre:r.nombre,sectores:r.sectores,head:r.head,filas:r.filas,has:r.has,cor:r.cor,bw:r.bw,pre:r.pre,com:r.com,mot:r.mot,at:r.at};if(!pon(KD,dat))localStorage.removeItem(KD)};
+/* Si la sesión termina sola, los comentarios sin enviar se conservan para cuando esa persona vuelva a ingresar */
+function salir(aviso){Object.keys(localStorage).filter(k=>k.startsWith('sp2-')&&!(aviso===true&&k===KP)).forEach(k=>localStorage.removeItem(k));if(aviso===true)try{sessionStorage.setItem('sp2-av','1')}catch(e){}location.reload()}
 const num=v=>{const t=String(v??'').trim();return t?Number(t.includes(',')?t.replace(/\./g,'').replace(',','.'):t):NaN};
 const hasDe=v=>{const m={};v.slice(1).forEach(r=>{const a=r[0].trim(),p=r[1].trim(),h=num(r[2]);if(a&&p&&h>0)(m[a]=m[a]||[]).push([p,h])});return m};
 const quien=()=>{$('sesT').textContent=dat.nombre+' · '+(dat.sectores.includes('TODOS')?'Todos los sectores':dat.sectores.join(', '))};
+/* Comentarios: cada uno se guarda primero en el teléfono y luego se envía */
+const yo=()=>ses.u||dat.nombre,pend=()=>(lee(KP)||[]).filter(x=>x.yo===yo()),ponP=l=>pon(KP,[...(lee(KP)||[]).filter(x=>x.yo!==yo()),...l]);
+let envia=null;
+function enviar(){return envia||(envia=(async()=>{
+  try{
+    for(const o of pend()){
+      if(o.er)continue;
+      const r=await api({a:o.a,t:ses.token,k:o.k,id:o.k.id});
+      if(r.error==='sesion')throw err('clave');
+      if(r.error==='ocupado'||r.error==='interno')throw err('red');
+      const q=pend(),i=q.findIndex(x=>x.k.id===o.k.id);
+      if(!r.ok){if(i>=0){q[i].er=r.error;ponP(q)}continue}
+      dat.com=(dat.com||[]).filter(x=>x.id!==o.k.id);if(r.k)dat.com.push(r.k);pon(KD,dat);
+      if(i>=0&&JSON.stringify(q[i])===JSON.stringify(o)){q.splice(i,1);ponP(q)}
+    }
+  }finally{envia=null}
+})())}
+const notas={hay:()=>Array.isArray(dat.com),lista:()=>dat.com||[],motivos:()=>dat.mot||['Otro'],pend,enviar,todos:()=>dat.sectores.includes('TODOS'),nombre:()=>dat.nombre,
+  pone:o=>{const q=pend().filter(x=>x.k.id!==o.k.id);q.push({...o,yo:yo()});return ponP(q)},quita:id=>ponP(pend().filter(x=>x.k.id!==id))};
 async function leer(){const r=await api({a:'datos',t:ses.token});if(r.error==='sesion')throw err('clave');if(!r.ok)throw err('red');guarda(r);quien();return r}
 function entra(fresco){
   $('por').hidden=true;document.querySelector('main').hidden=false;document.querySelector('footer').hidden=false;$('ses').hidden=false;quien();
-  APP({has:hasDe(dat.has),bw:dat.bw,ok:()=>true,leer,copia:dat,fresco,fuera:()=>salir(true)});
+  APP({has:hasDe(dat.has),bw:dat.bw,ok:()=>true,leer,notas,copia:dat,fresco,fuera:()=>salir(true)});
 }
 const lM=(t,e)=>{$('lM').textContent=t;$('lM').className='pm'+(e?' er':'')};
-$('sesS').addEventListener('click',()=>salir());
+let seguro=0;
+$('sesS').addEventListener('click',()=>{const b=$('sesS'),k=pend().length;if(!k||seguro)return salir();seguro=1;b.textContent='¿Salir y perder '+k+' sin enviar?';setTimeout(()=>{seguro=0;b.textContent='Salir'},5000)});
 $('lV').addEventListener('click',()=>{const i=$('lC'),v=i.type==='password';i.type=v?'text':'password';$('lV').textContent=v?'Ocultar':'Ver';$('lV').setAttribute('aria-pressed',v)});
 $('lF').addEventListener('submit',async e=>{
   e.preventDefault();const u=$('lU').value.trim(),c=$('lC').value.trim();if(!u||!c)return lM('Escriba su correo y su contraseña.',1);
@@ -864,7 +983,7 @@ $('lF').addEventListener('submit',async e=>{
   $('lB').disabled=true;lM('Verificando…');
   try{
     const r=await api({a:'entrar',u,c});
-    if(r.ok&&Object.keys(hasDe(r.has)).length){guarda(r);ses={token:r.token,exp:r.exp};pon(KS,ses);$('lC').value='';lM('');entra(true)}
+    if(r.ok&&Object.keys(hasDe(r.has)).length){guarda(r);ses={token:r.token,exp:r.exp,u:u.toLowerCase()};pon(KS,ses);$('lC').value='';lM('');entra(true)}
     else lM(r.ok?'No hay piscinas cargadas para su sector. Avise al administrador.':r.error==='clave'?'Correo o contraseña incorrectos.':r.error==='bloqueado'?'Demasiados intentos. Espere '+r.min+' minutos.':'El servicio no respondió bien. Intente de nuevo.',1);
   }catch(x){lM('No hay conexión con el servicio. La primera vez necesita internet.',1)}
   $('lB').disabled=false;
