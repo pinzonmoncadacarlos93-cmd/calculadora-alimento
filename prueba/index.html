@@ -330,10 +330,10 @@ main.ancho{padding-bottom:12px}
 #vG .tb{font-size:13px}#vG .tb th{font-size:12px;padding:6px 1px;line-height:1.2}#vG .tb td{padding:7px 1px;height:46px;line-height:1.25}
 #vG .tb td small{display:block;font-size:11px;color:var(--mut);font-weight:500}#vG .tb td.rv{color:light-dark(#b3261e,#ff9a90);font-weight:700}
 #vG .tb tr.gl td{background:var(--band);font-weight:700}#vG .tb tr.ce td{color:var(--mut)}#vG .tb .s2{border-left:3px solid var(--azul)}#vG .tb th.s2{border-left-color:#E4B24C}
-#vG .tb input{width:calc(100% - 6px);height:44px;border:1.5px solid var(--cel);border-radius:6px;padding:0;text-align:center;font-size:16px;font-weight:700;background:var(--panel);color:var(--ink)}
+#vG .tb input::placeholder{color:var(--mut);opacity:.6;font-weight:500}#vG .tb input{width:calc(100% - 4px);height:44px;border:1.5px solid var(--cel);border-radius:6px;padding:0;text-align:center;font-size:16px;font-weight:700;background:var(--panel);color:var(--ink)}
 #vG .gr h3{margin:18px 0 2px;font-size:17px}#vG .gr h3+p{margin:0 0 10px;font-size:13px;color:var(--mut)}#vG .gr .sc{border-radius:6px}
 @media (max-width:480px){#vG .gr{padding:12px 6px}#vG .tb{font-size:11.5px}#vG .tb th{font-size:10.5px}#vG .tb td small{font-size:10px}#vG .tb th:first-child,#vG .tb td:first-child{font-size:11px}}
-@media (max-width:375px){#vG .tb{font-size:11px;letter-spacing:-.02em}#vG .tb td small{font-size:9.5px}#vG .gr{padding:12px 3px}}
+@media (max-width:375px){#vG .tb{font-size:11px;letter-spacing:-.02em}#vG .tb td small{font-size:9.2px}#vG .gr{padding:12px 3px}}
 </style>
 <section class="card">
 <div class="row">
@@ -962,40 +962,40 @@ function uDraw(pre){
   const fila=(b,l,cl)=>{const r=b.insertRow();if(cl)r.className=cl;l.forEach(([v,s,q])=>{const d=el('td',null,q);if(v instanceof Node)d.append(v);else d.append(String(v));if(s)d.append(el('small',s));r.append(d)});return r};
   const box=el('div',null,'gr'),en1=g.m.length>1;
   box.append(el('h2',(en1?'Grupo Ps ':'Piscina ')+g.ps+(g.fin?' · Terminado':'')),el('p','Situación al '+dm(D)+' '+D.slice(0,4)));
-  box.append(tabla([9,13.5,12.5,19,10,13,11,12],(h,b)=>{
+  box.append(tabla([9,15,12.5,18.5,10,12.5,11,11.5],(h,b)=>{
     const r=h.insertRow();['Ps','Kg/ día','Peso g','# Anim.','c/m²','Lbr/ha','% Sob.','FC'].forEach(x=>r.append(el('th',x)));
     g.m.forEach(c=>c.cerrada?fila(b,[[c.pis],['–'],['–'],[c.fin?'Cosechada':'Ciclo cerrado'],['–'],['–'],[pc(c.sC),'',c.sC>1?'rv':''],[f2(c.fC)]],'ce'):
-      fila(b,[[c.pis],[c.uK==null?'–':en(c.uK),c.kg==null?'':'7d: '+en(c.kg)],[f2(c.peso),c.fPeso?dm(c.fPeso):''],[en(c.vC)],[c.has&&c.vC!=null?f1(c.vC/c.has/1e4):'–'],[c.has&&c.lb!=null?en(c.lb/c.has):'–'],[pc(c.sC),'',c.sC>1?'rv':''],[f2(c.fC)]]));
-    fila(b,[['Glob'],[todos('uK')?en(S(c=>c.uK)):'–',todos('kg')?'7d: '+en(S(c=>c.kg)):''],[nT&&lT?f2(lT*LB_G/nT):'–',nT&&lT?'prom.':''],[en(nT),nT?'total':''],[nT&&hT?f1(nT/hT/1e4):'–'],[lT&&hT?en(lT/hT):'–'],[pc(g.sC),'',g.sC>1?'rv':''],[f2(g.fC)]],'gl');
+      fila(b,[[c.pis],[c.kg==null?'–':en(c.kg),c.uK==null?'':'Últ. '+en(c.uK)],[f2(c.peso),c.fPeso?dm(c.fPeso):''],[en(c.vC)],[c.has&&c.vC!=null?f1(c.vC/c.has/1e4):'–'],[c.has&&c.lb!=null?en(c.lb/c.has):'–'],[pc(c.sC),'',c.sC>1?'rv':''],[f2(c.fC)]]));
+    fila(b,[['Glob'],[todos('kg')?en(S(c=>c.kg)):'–',todos('uK')?'Últ. '+en(S(c=>c.uK)):''],[nT&&lT?f2(lT*LB_G/nT):'–',nT&&lT?'prom.':''],[en(nT),nT?'total':''],[nT&&hT?f1(nT/hT/1e4):'–'],[lT&&hT?en(lT/hT):'–'],[pc(g.sC),'',g.sC>1?'rv':''],[f2(g.fC)]],'gl');
   }));
   /* Avisos que cambian la lectura */
   const av=[];g.m.forEach(c=>{const l=[];if(c.sospecha)l.push('posible siembra nueva, vea Producción');else if(c.sC>1)l.push('sobrevivencia mayor a 100 %');if(!c.cerrada&&!c.peso)l.push('sin peso registrado');if(!c.cerrada&&!(c.kg>0))l.push('sin dosis en los últimos 7 días');if(c.sinD)l.push('faltan '+c.sinD+(c.sinD===1?' día':' días')+' de dosis, el FC real sería mayor');if(c.can==null)l.push('falta la cantidad de siembra');if(c.sinLb)l.push('faltan libras de raleo o pesca');if(c.sinPP&&!c.sinLb)l.push('falta el peso de pesca');if(c.alim==null)l.push('falta el alimento acumulado del corte');if(l.length)av.push('Ps '+c.pis+': '+l.join('; ')+'.')});
   if(av.length){const u=el('ul',null,'av');av.forEach(x=>u.append(el('li',x)));box.append(u)}
   if(!viv.length)return out.replaceChildren(box);
-  box.append(el('h3','Proyección'),el('p','Escriba los gramos que espera crecer por semana en cada piscina.'));
+  box.append(el('h3','Proyección'),el('p','Escriba los gramos que espera crecer por semana en cada piscina. Si deja vacía la semana 2, se usa el mismo crecimiento de la semana 1.'));
   const cel={},glo=[];
-  box.append(tabla([9,16,12.5,13.5,11.5,12.5,13.5,11.5],(h,b)=>{
+  box.append(tabla([9,12.5,11.5,11.5,10,12.5,11.5,11.5,10],(h,b)=>{
     const r=h.insertRow(),x=(t,cs,rs,q)=>{const c=el('th',t,q);if(cs)c.colSpan=cs;if(rs)c.rowSpan=rs;return c};
-    r.append(x('Ps',0,2),x('Crec. sem. g',0,2),x('Semana 1 · al '+dm(masD(D,7)),3,0,'s2'),x('Semana 2 · al '+dm(masD(D,14)),3,0,'s2'));
-    const r2=h.insertRow();[0,1].forEach(()=>['Peso','Lbr/ha','FC'].forEach((t,i)=>r2.append(el('th',t,i?'':'s2'))));
-    viv.forEach(c=>{const id=ac+'|'+c.pis+'|'+c.sie,i=el('input');i.type='text';i.inputMode='decimal';i.autocomplete='off';i.placeholder='g';i.value=uGan[id]||'';i.setAttribute('aria-label','Crecimiento semanal esperado, piscina '+c.pis);
-      const f=fila(b,[[c.pis],[i,c.inc>0?'Últ. '+n(c.inc,2):''],['–','','s2'],['–'],['–'],['–','','s2'],['–'],['–']]);cel[c.pis]=[...f.cells].slice(2);
-      i.addEventListener('input',()=>{if(i.value.trim())uGan[id]=i.value.trim();else delete uGan[id];try{localStorage.setItem('sp2-grupos-gan',JSON.stringify(uGan))}catch(e){}c.gan=uNum(i.value);calc()});c.gan=uNum(i.value)});
-    if(viv.length>1||en1)glo.push(...[...fila(b,[['Glob'],[''],['–','','s2'],['–'],['–'],['–','','s2'],['–'],['–']],'gl').cells].slice(2));
+    r.append(x('Ps',0,2),x('Semana 1 · al '+dm(masD(D,7)),4,0,'s2'),x('Semana 2 · al '+dm(masD(D,14)),4,0,'s2'));
+    const r2=h.insertRow();[0,1].forEach(()=>['Crec. g','Peso','Lbr/ha','FC'].forEach((t,i)=>r2.append(el('th',t,i?'':'s2'))));
+    viv.forEach(c=>{const id=ac+'|'+c.pis+'|'+c.sie,lee=()=>{c.gan=uNum(uGan[id]);const t=uGan[id+'|2'];c.gan2=t?uNum(t):c.gan};
+      const I=['','|2'].map((q,k)=>{const i=el('input');i.type='text';i.inputMode='decimal';i.autocomplete='off';i.placeholder='g';i.value=uGan[id+q]||'';i.setAttribute('aria-label','Crecimiento esperado en la semana '+(k+1)+', piscina '+c.pis);
+        i.addEventListener('input',()=>{if(i.value.trim())uGan[id+q]=i.value.trim();else delete uGan[id+q];try{localStorage.setItem('sp2-grupos-gan',JSON.stringify(uGan))}catch(e){}lee();pone();calc()});return i});
+      const pone=()=>{I[1].placeholder=c.gan?String(uGan[id]):'g'};lee();pone();
+      const f=fila(b,[[c.pis],[I[0],c.inc>0?'Últ. '+n(c.inc,2):'','s2'],['–'],['–'],['–'],[I[1],'','s2'],['–'],['–'],['–']]),t=[...f.cells];cel[c.pis]=[t[2],t[3],t[4],t[6],t[7],t[8]]});
+    if(viv.length>1||en1)glo.push(...[...fila(b,[['Glob'],['','','s2'],['–'],['–'],['–'],['','','s2'],['–'],['–'],['–']],'gl').cells].filter((_,i)=>![0,1,5].includes(i)));
   }));
   const nota=el('p',null,'note');nota.setAttribute('role','status');box.append(nota);
   function calc(){
     const T=[0,1].map(()=>({n:0,b:0,al:0,ok:true}));
-    viv.forEach(c=>{let e={w:c.peso,n:c.vC},al=0;const ok=c.gan&&c.peso&&c.vC!=null,z=cel[c.pis];
-      for(let s=0;s<uSem;s++){if(!ok){[0,1,2].forEach(j=>z[s*3+j].textContent='–');T[s].ok=false;continue}
-        e=uSemana(e,c.gan);al+=e.al;z[s*3].textContent=n(e.w,2);z[s*3+1].textContent=c.has?en(e.b/c.has):'–';z[s*3+2].textContent=c.alim==null||c.sinLb?'–':n((c.alim+al)/(c.pes+e.b),2);T[s].n+=e.n;T[s].b+=e.b;T[s].al+=al}});
+    viv.forEach(c=>{let e={w:c.peso,n:c.vC},al=0,ok=c.peso&&c.vC!=null;const z=cel[c.pis];
+      for(let s=0;s<uSem;s++){const gs=s?c.gan2:c.gan;ok=ok&&gs;if(!ok){[0,1,2].forEach(j=>z[s*3+j].textContent='–');T[s].ok=false;continue}
+        e=uSemana(e,gs);al+=e.al;z[s*3].textContent=n(e.w,2);z[s*3+1].textContent=c.has?en(e.b/c.has):'–';z[s*3+2].textContent=c.alim==null||c.sinLb?'–':n((c.alim+al)/(c.pes+e.b),2);T[s].n+=e.n;T[s].b+=e.b;T[s].al+=al}});
     if(glo.length)T.forEach((t,s)=>{glo[s*3].textContent=t.ok?n(t.b*1000/LB/t.n,2):'–';glo[s*3+1].textContent=t.ok&&hT?en(t.b/hT):'–';glo[s*3+2].textContent=t.ok&&!g.fal.fC.length?n((g.alim+t.al)/(g.pes+t.b),2):'–'});
     const fa=viv.filter(c=>!c.gan&&c.peso&&c.vC!=null).map(c=>c.pis),x=viv.filter(c=>!c.peso||c.vC==null).map(c=>c.pis);
     nota.textContent=[x.length?'Ps '+x.join(', ')+': no se puede proyectar sin peso y consumo.':'',glo.length&&fa.length&&fa.length<viv.length?'El global sale al completar la Ps '+fa.join(', ')+'.':''].filter(Boolean).join(' ');
   }
   calc();
-  const d=el('details'),q=el('ul');d.append(el('summary','Cómo se calcula'));q.style.cssText='margin:8px 0 0;padding-left:20px;color:var(--mut);line-height:1.45';
-  ['Consumo: la última dosis registrada y, debajo, la mediana de los últimos 7 días.','# Animales: se estima con esa mediana, el último peso y la tabla de %BW según el incremento semanal, igual que "por consumo" en Producción.','Global: sobrevivencia y FC del bloque completo, no el promedio simple de las piscinas. Incluye raleos y pescas.','Proyección: parte del último peso, con la tabla de %BW del crecimiento que escriba y una mortalidad de 0,4 % por día, igual que Dosis alimento. No descuenta raleos futuros.'].forEach(t=>q.append(el('li',t)));d.append(q);d.style.marginTop='10px';box.append(d);
   out.replaceChildren(box);
 }
 $('uAC').addEventListener('change',()=>uDraw(''));$('uBl').addEventListener('change',()=>uDraw());$('uFec').addEventListener('change',()=>{uToc=true;uDraw()});
