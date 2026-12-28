@@ -975,12 +975,23 @@ function aLoad(v){
   const E={a:[],f:[],m:[]};K.forEach(k=>{const p=aPts.filter(o=>o.k===k&&o.d<=30);if(!p.length)return;const b=aFit(aPts.filter(o=>o.k!==k));p.forEach(o=>{E.a.push(o.bw/interp(TBW[tablaDe(o.inc==null?3.5:o.inc)],o.w)-1);E.f.push(o.bw/aT(o.w)-1);E.m.push(o.bw/aBW(o.w,o.kh,b)-1)})});
   const r=l=>({e:mediana(l.map(Math.abs)),s:mediana(l),d:l.filter(x=>Math.abs(x)<=.2).length/l.length});aErr={n:E.a.length,K:K.length,a:r(E.a),f:r(E.f),m:r(E.m),nue:new Set(aPts.filter(o=>o.au).map(o=>o.k)).size,ult:aPts.map(o=>o.fin).sort().pop()};
 }
-/* %BW a la cosecha: alimento por día de la última semana completa antes de la pesca ÷ biomasa pescada */
+/* %BW a la cosecha = mediana de la dosis de los últimos 7 días alimentados antes de la pesca ÷ biomasa pescada.
+   Sin dosis diarias (antes de diciembre) usa el promedio de la última semana completa del corte */
+function hMed(ac,c,cor,pre,ral){
+  const k=gHead.findIndex(x=>plano(x)==='dosis'),R={};gRows.forEach(r=>{if(r.ac===ac&&psN(r.pis)===c.pis){const v=num(r.c[k]);if(v>0)R[r.f]=v}});
+  /* Fin de la alimentación: último día con dosis antes de 2 días seguidos sin alimento */
+  let fin=null,v=0;for(let d=masD(pre||masD(cor,-7),-2);d<=cor;d=masD(d,1)){if(R[d]){fin=d;v=0}else if(fin&&++v>1)break}
+  if(!fin)return null;
+  const l=[];for(let q=0;q<7;q++){const d=masD(fin,-q);if(d>=c.sie&&(!ral||d>ral)&&R[d])l.push(R[d])}
+  return l.length>3?mediana(l):null;
+}
 function hBW(ac,c){
   const i=c.rows.findIndex(r=>r.tip==='pesca'),P=c.rows.slice(i).filter(r=>r.lib>0),lb=P.reduce((t,r)=>t+r.lib,0),a=c.rows[i-1],b=c.rows[i-2];
   if(!P.length)return null;
-  if(a&&b&&a.acu!=null&&b.acu!=null&&a.acu>b.acu&&!a.tip&&!(a.lib>0)&&difD(b.cor,a.cor)===7&&difD(a.cor,c.rows[i].cor)===7){const kg=(a.acu-b.acu)/LB/7;return{v:kg/(lb/LB)*100,kg,bio:lb/LB}}
-  const p=aPts.filter(o=>o.k===ac+'|'+c.pis+'|'+c.sie&&o.d<=14).sort((x,y)=>x.d-y.d)[0];return p?{v:p.bw,w:p.w}:null;
+  const ral=a&&(a.tip||a.lib>0)?a.cor:null,m=hMed(ac,c,c.rows[i].cor,a&&a.cor,ral),bio=lb/LB;
+  if(m)return{v:m/bio*100,kg:m,bio,t:n(Math.round(m),0)+' kg'};
+  if(a&&b&&a.acu!=null&&b.acu!=null&&a.acu>b.acu&&!ral&&difD(b.cor,a.cor)===7&&difD(a.cor,c.rows[i].cor)===7){const kg=(a.acu-b.acu)/LB/7;return{v:kg/bio*100,kg,bio,t:n(Math.round(kg),0)+' kg*'}}
+  const p=aPts.filter(o=>o.k===ac+'|'+c.pis+'|'+c.sie&&o.d<=14).sort((x,y)=>x.d-y.d)[0];return p?{v:p.bw,t:'a '+n(p.w,1)+' g'}:null;
 }
 function hIni(){
   if(!cRows.length)return;let o=null;try{o=JSON.parse(localStorage.getItem('sp2-cosechas')||'null')}catch(e){}
@@ -992,7 +1003,7 @@ function hDraw(){
   const dm=f=>{const q=parseD(f);return q.getDate()+' '+MES[q.getMonth()]},id=g=>g.r.pis+'|'+g.r.sie,pri=c=>c.rows.find(r=>r.tip==='pesca').cor;
   const G=prod(ac,D,'todo').filter(g=>g.m.some(c=>c.fin)).map(g=>({...g,h:g.m.filter(c=>c.fin).sort((a,b)=>(+a.pis||99)-(+b.pis||99)||(a.sie<b.sie?-1:1)),q:g.m.filter(c=>!c.cerrada)})).sort((a,b)=>b.h.map(pri).sort().pop()<a.h.map(pri).sort().pop()?-1:1),v=$('hLo').value;
   $('hLo').replaceChildren(new Option('Todos',''),...G.map(g=>new Option('Ps '+g.ps+' · '+dm(g.r.sie),id(g))));if(G.some(g=>id(g)===v))$('hLo').value=v;
-  const nC=G.reduce((t,g)=>t+g.h.length,0);$('hMsg').textContent=nC?nC+(nC===1?' piscina cosechada':' piscinas cosechadas')+' en '+G.length+(G.length===1?' lote':' lotes')+'. Fecha: corte semanal en que se anotó la pesca.':'';
+  const nC=G.reduce((t,g)=>t+g.h.length,0);$('hMsg').textContent=nC?nC+(nC===1?' piscina cosechada':' piscinas cosechadas')+' en '+G.length+(G.length===1?' lote':' lotes')+'. Fecha: corte semanal en que se anotó la pesca. %BW: con la mediana de kg de los últimos 7 días alimentados. * Promedio semanal, porque no hay dosis diarias.':'';
   if(!nC)out.replaceChildren(el('div','No hay cosechas anotadas en el corte semanal de '+ac+'.','card empty'));
   const f2=x=>x==null?'–':n(x,2),pc=x=>x==null?'–':n(x*100,0)+'%',en=x=>x==null?'–':n(Math.round(x),0);
   if(nC)out.replaceChildren(...G.filter(g=>!$('hLo').value||id(g)===$('hLo').value).map(g=>{
@@ -1002,7 +1013,7 @@ function hDraw(){
     ['Ps','Fecha','Peso g','Libras','# Anim.','% Sob.','FC','%BW'].forEach(x=>h.append(el('th',x)));
     const B=g.h.map(c=>hBW(ac,c)),av=[];
     g.h.forEach((c,i)=>{const P=c.rows.filter(r=>r.tip==='pesca'&&r.lib>0),w=P.length&&P.every(r=>r.pp>0)?P.reduce((t,r)=>t+r.lib,0)/P.reduce((t,r)=>t+r.lib/r.pp,0):null,x=B[i];c.wP=w;const g7=w&&c.u.pt!=null&&c.dias>7?(w-c.u.pt)/(c.dias/7):null;
-      fila([[c.pis],[dm(pri(c)),c.dias+' días'],[f2(w),g7?n(g7,1)+' g/sem':''],[c.sinLb?'–':en(c.pes),c.has&&!c.sinLb?en(c.pes/c.has)+'/ha':''],[c.sinLb||c.sinPP?'–':en(c.nPes)],[pc(c.sC),'',c.sC>1?'rv':''],[f2(c.fC)],[x?n(x.v,2):'–',x&&x.w?'a '+n(x.w,1)+' g':'']]);
+      fila([[c.pis],[dm(pri(c)),c.dias+' días'],[f2(w),g7?n(g7,1)+' g/sem':''],[c.sinLb?'–':en(c.pes),c.has&&!c.sinLb?en(c.pes/c.has)+'/ha':''],[c.sinLb||c.sinPP?'–':en(c.nPes)],[pc(c.sC),'',c.sC>1?'rv':''],[f2(c.fC)],[x?n(x.v,2):'–',x?x.t:'']]);
       if(c.sinLb)av.push('Ps '+c.pis+': faltan libras de raleo o pesca.');else if(c.sinPP)av.push('Ps '+c.pis+': falta el peso de pesca.');if(c.alim==null)av.push('Ps '+c.pis+': falta el alimento acumulado.');else if(c.u.acu==null)av.push('Ps '+c.pis+': el último corte no tiene alimento acumulado; se usa el corte anterior.');if(c.sC>1)av.push('Ps '+c.pis+': sobrevivencia mayor a 100 %. Revise la cantidad de siembra o los traslados.')});
     const lb=g.h.some(c=>c.sinLb)?null:g.h.reduce((t,c)=>t+c.pes,0),na=g.h.some(c=>c.sinLb||c.sinPP)?null:g.h.reduce((t,c)=>t+c.nPes,0),hs=g.h.every(c=>c.has)?g.h.reduce((t,c)=>t+c.has,0):null,bb=B.every(x=>x&&x.bio)?B.reduce((t,x)=>t+x.kg,0)/B.reduce((t,x)=>t+x.bio,0)*100:null;
     fila([['Lote'],['',''],[lb&&na?f2(lb*LB_G/na):'–','prom.'],[en(lb),lb&&hs?en(lb/hs)+'/ha':''],[en(na)],[pc(g.sC),g.q.length?'parcial':'',g.sC>1?'rv':''],[f2(g.fC),g.q.length?'parcial':''],[bb==null?'–':n(bb,2)]],'gl');
