@@ -990,6 +990,9 @@ function hBW(ac,c){
   if(!P.length)return null;
   const ral=a&&(a.tip||a.lib>0)?a.cor:null,m=hMed(ac,c,c.rows[i].cor,a&&a.cor,ral),bio=lb/LB;
   if(m)return{v:m/bio*100,kg:m,bio,t:n(Math.round(m),0)+' kg'};
+  /* Cosechas de octubre y noviembre: mediana diaria de Pondlogs guardada en la pestaña Aprendizaje %BW (pesca a 3 días o menos) */
+  const h=aPts.find(o=>o.k===ac+'|'+c.pis+'|'+c.sie&&o.d<=3&&!o.au);
+  if(h&&c.has){const kg=h.kh*c.has;return{v:h.bw,kg,bio:kg/h.bw*100,t:n(Math.round(kg),0)+' kg'}}
   if(a&&b&&a.acu!=null&&b.acu!=null&&a.acu>b.acu&&!ral&&difD(b.cor,a.cor)===7&&difD(a.cor,c.rows[i].cor)===7){const kg=(a.acu-b.acu)/LB/7;return{v:kg/bio*100,kg,bio,t:n(Math.round(kg),0)+' kg*'}}
   const p=aPts.filter(o=>o.k===ac+'|'+c.pis+'|'+c.sie&&o.d<=14).sort((x,y)=>x.d-y.d)[0];return p?{v:p.bw,t:'a '+n(p.w,1)+' g'}:null;
 }
