@@ -249,7 +249,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:start;margin:0;line-hei
 .tb td.ok{background:#4EA72E;color:#000}.tb td.mal{background:#FF0000;color:#000;font-weight:700}
 .tb td.sem{background:#B5E6A2;color:#000}
 .tb td.prom{background:#FFFF00;color:#000;font-weight:700}
-@media (max-width:480px){.tb{font-size:10.5px}.tb td.obs{font-size:9.5px}}
+@media (max-width:480px){.tb{font-size:10.5px}.tb td.obs{font-size:9.5px;letter-spacing:-.03em;padding:2px 1px}}
 .tb td.obs{white-space:normal;overflow-wrap:anywhere;text-align:start;padding:2px;font-size:10px;line-height:1.15;color:var(--mut)}
 main.ancho header{padding-top:10px;padding-bottom:8px;margin-bottom:8px}
 main.ancho header h1{font-size:19px}main.ancho header .ico{width:36px;height:36px}main.ancho #fs{width:36px;height:36px}
@@ -669,7 +669,7 @@ function gDraw(){
   const rows=gRows.filter(r=>r.ac===$('gAC').value&&r.pis===$('gPis').value&&r.f>=i&&r.f<=f).sort((a,b)=>a.f<b.f?-1:1);
   if(!rows.length)return vacio('La hoja no tiene filas para esas fechas.');
   const t=el('table',null,'tb'),h=t.createTHead().insertRow(),body=t.createTBody();
-  const cg=el('colgroup');[10.5,7,10,10,10,5.5,5.5,10,10,9,12.5].forEach(w=>{const c=el('col');c.style.width=w+'%';cg.append(c)});t.prepend(cg);
+  const cg=el('colgroup');[10,7,9.8,9.6,9.6,5.4,5.4,9.6,9.6,9,15].forEach(w=>{const c=el('col');c.style.width=w+'%';cg.append(c)});t.prepend(cg);
   const norm=x=>String(x||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const K={};[['dosis','dosis'],['modo','modo'],['lim','limite'],['sp','s/p'],['sr','s/r'],['peso','peso'],['inc','incr.'],['sem','incr sem.'],['obs','observaciones']].forEach(([k,h])=>K[k]=gHead.findIndex(x=>norm(x)===h));
   const tit=(k,d)=>String(gHead[k]||d).trim();
@@ -830,10 +830,11 @@ function prod(ac,D,ov){
       const q=r.pp||([...W].reverse().find(x=>x.f<=r.cor)||{}).w;c.pes+=r.lib;if(q){const k=r.lib*LB_G/q;c.nPes+=k;c.ev.push({f:r.cor,n:k})}else{c.sinPP=true;c.av.push('Falta el peso de pesca del corte del '+fmtD(parseD(r.cor))+'.')}});
     const uA=[...c.rows].reverse().find(r=>r.acu!=null),aP=[...c.pre].reverse().find(r=>r.acu!=null),dia=R.filter(r=>r.f>(uA||u).cor),dos=dia.filter(r=>num(r.c[kd])!=null);
     c.dia=dos.reduce((t,r)=>t+num(r.c[kd]),0)*LB;c.acuC=uA?uA.acu-(aP?aP.acu:0):null;c.uA=uA||u;c.alim=uA?c.acuC+c.dia:null;if(!uA)c.av.push('Falta el alimento acumulado del corte.');
-    const hasta=c.sig&&c.sig<=D?masD(c.sig,-1):D;c.sinD=c.fin?0:Math.max(0,difD(c.uA.cor,hasta)-dos.length);if(c.sinD)c.av.push(c.sinD+(c.sinD===1?' día':' días')+' sin dosis registrada después del corte: el alimento puede estar incompleto.');
+    const salio=c.sal.reduce((t,e)=>t+e.n,0),queda=(c.can||0)+c.ent.reduce((t,e)=>t+e.n,0)-salio-c.nPes,vacia=cRows.filter(r=>r.ac===ac&&r.pis===c.pis&&!r.sie&&r.cor>u.cor&&r.cor<=D).map(r=>r.cor).sort()[0];c.tras=!c.fin&&!(c.sig&&c.sig<=D)&&salio>0&&(vacia||(queda<=0&&!R.some(r=>r.f>=masD(D,-6)&&num(r.c[kd])>0)))?c.sal.map(e=>e.f).sort().pop():null;
+    const hasta=c.sig&&c.sig<=D?masD(c.sig,-1):D;c.sinD=c.fin||c.tras?0:Math.max(0,difD(c.uA.cor,hasta)-dos.length);if(c.sinD)c.av.push(c.sinD+(c.sinD===1?' día':' días')+' sin dosis registrada después del corte: el alimento puede estar incompleto.');
     const ini7=masD(D,-6),d7=R.filter(r=>r.f>=ini7&&num(r.c[kd])!=null);c.kg=mediana(d7.map(r=>num(r.c[kd])));
     c.recT=c.ent.reduce((t,e)=>t+e.n,0);c.salT=c.sal.reduce((t,e)=>t+e.n,0);c.saldo=c.can==null?null:c.can+c.recT-c.salT-c.nPes;
-    const cerr=c.fin||(c.sig&&c.sig<=D);if(!c.fin&&c.sig&&c.sig<=D)c.av.push('Hay una siembra posterior y no se registró la pesca de este ciclo.');
+    const cerr=c.fin||c.tras||(c.sig&&c.sig<=D);if(!c.fin&&c.sig&&c.sig<=D)c.av.push('Hay una siembra posterior y no se registró la pesca de este ciclo.');
     c.cerrada=!!cerr;
     if(cerr){c.vC=c.vF=0}
     else{
@@ -845,7 +846,7 @@ function prod(ac,D,ov){
     }
     const base=c.can==null?null:c.can+c.recT;
     ['C','F'].forEach(k=>{const v=c['v'+k];c['b'+k]=v==null||(!cerr&&!c.peso)?null:cerr?0:v*c.peso/LB_G;const t=c['b'+k]==null||c.sinLb?null:c['b'+k]+c.pes;c['f'+k]=t>0&&c.alim!=null?c.alim/t:null;c['s'+k]=v==null||!base||c.sinPP||c.sinLb?null:(v+c.salT+c.nPes)/base});
-    c.dias=difD(c.sie,cerr?(c.fin?ces.cor:c.sig):D);c.lin=c.peso&&u.pt!=null&&c.fPeso>c.sie?(c.peso-u.pt)/(difD(c.sie,c.fPeso)/7):null;
+    c.dias=difD(c.sie,cerr?(c.fin?ces.cor:c.tras||c.sig):D);c.lin=c.peso&&u.pt!=null&&c.fPeso>c.sie?(c.peso-u.pt)/(difD(c.sie,c.fPeso)/7):null;
   });
   /* Bloque: siembras que comparten larva de una misma precría o de una misma madre */
   const up=new Map(T.map(c=>[c,c])),raiz=c=>{while(up.get(c)!==c)c=up.get(c);return c},G=new Map();
@@ -1082,7 +1083,7 @@ function uDraw(pre){
   box.append(el('h2',(en1?'Grupo Ps ':'Piscina ')+g.ps+(g.fin?' · Terminado':'')),el('p','Situación al '+dm(D)+' '+D.slice(0,4)));
   box.append(tabla([9,15,12.5,18.5,10,12.5,11,11.5],(h,b)=>{
     const r=h.insertRow();['Ps','Kg/ día','Peso g','# Anim.','c/m²','Lbr/ha','% Sob.','FC'].forEach(x=>r.append(el('th',x)));
-    g.m.forEach(c=>c.cerrada?fila(b,[[c.pis],['–'],['–'],[c.fin?'Cosechada':'Ciclo cerrado'],['–'],['–'],[pc(c.sC),'',c.sC>1?'rv':''],[f2(c.fC)]],'ce'):
+    g.m.forEach(c=>c.cerrada?fila(b,[[c.pis],['–'],['–'],[c.fin?'Cosechada':c.tras?'Transferida':'Ciclo cerrado'],['–'],['–'],[pc(c.sC),'',c.sC>1?'rv':''],[f2(c.fC)]],'ce'):
       fila(b,[[c.pis],[c.kg==null?'–':en(c.kg),c.uK==null?'':'Últ. '+en(c.uK)],[f2(c.peso),c.fPeso?dm(c.fPeso):''],[en(c.vC)],[c.has&&c.vC!=null?f1(c.vC/c.has/1e4):'–'],[c.has&&c.lb!=null?en(c.lb/c.has):'–'],[pc(c.sC),'',c.sC>1?'rv':''],[f2(c.fC)]]));
     fila(b,[['Glob'],[todos('kg')?en(S(c=>c.kg)):'–',todos('uK')?'Últ. '+en(S(c=>c.uK)):''],[nT&&lT?f2(lT*LB_G/nT):'–',nT&&lT?'prom.':''],[en(nT),nT?'total':''],[nT&&hT?f1(nT/hT/1e4):'–'],[lT&&hT?en(lT/hT):'–'],[pc(g.sC),'',g.sC>1?'rv':''],[f2(g.fC)]],'gl');
   }));
