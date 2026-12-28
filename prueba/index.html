@@ -353,6 +353,7 @@ main.ancho{padding-bottom:12px}
 #vH .tb{font-size:13px}#vH .tb th{font-size:12px;padding:6px 1px;line-height:1.2}#vH .tb td{padding:7px 1px;height:44px;line-height:1.25}
 #vH .tb td small{display:block;font-size:11px;color:var(--mut);font-weight:500}#vH .tb td.rv{color:light-dark(#b3261e,#ff9a90);font-weight:700}
 #vH .tb tr.gl td{background:var(--band);font-weight:700}#vH .tb tr.po td{opacity:.62}#vH .tb .s2{border-left:3px solid var(--azul)}#vH .tb th.s2{border-left-color:#E4B24C}
+#vH .lG{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0}#vH .lG select{width:auto;min-width:96px}
 #vH .gr .sc{border-radius:6px}#vH .k4{margin-top:2px}#vH .ap td{height:36px}
 @media (max-width:480px){#vH .tb .gl td:nth-child(5){letter-spacing:-.045em}#vH .gr{padding:12px 6px}#vH .tb{font-size:11.5px}#vH .tb th{font-size:10.5px}#vH .tb td small{font-size:10px}#vH .tb th:first-child,#vH .tb td:first-child{font-size:11px}}
 @media (max-width:375px){.tabs{gap:1px;padding:3px}.tabs a{font-size:10.8px}#vH .tb{font-size:11px;letter-spacing:-.02em}#vH .tb td small{font-size:9.2px}#vH .gr{padding:12px 3px}}
@@ -836,7 +837,7 @@ function prod(ac,D,ov){
     c.cerrada=!!cerr;
     if(cerr){c.vC=c.vF=0}
     else{
-      c.tab=tablaDe(c.inc==null?3.5:c.inc);c.vC=c.kg>0&&c.peso?c.kg/((aOn&&c.has?aBW(c.peso,c.kg/c.has):interp(TBW[c.tab],c.peso))/100)*1000/c.peso:null;
+      c.tab=tablaDe(c.inc==null?3.5:c.inc);c.vC=c.kg>0&&c.peso?c.kg/((aOn&&c.has?aBW(c.peso,c.kg/c.has,aLin(c)):interp(TBW[c.tab],c.peso))/100)*1000/c.peso:null;
       if(ov&&ov.pis===c.pis){c.vC=ov.n;c.peso=ov.w}
       const P=R.filter(r=>num(r.c[kp])>0).pop();
       if(P){const suma=(l)=>l.filter(e=>e.f>P.f).reduce((t,e)=>t+e.n,0);c.fPob=P.f;c.vF=Math.max(0,num(P.c[kp])+suma(c.ent)-suma(c.sal)-suma(c.ev))}else c.vF=null;
@@ -954,25 +955,27 @@ $('cD').open=!N.todos();
 addEventListener('online',()=>cEnvia());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)cEnvia()});
 /* Aprendizaje del %BW: regresión regularizada sobre la tabla de 3,5 g. Cada punto es una semana con población conocida por la cosecha.
-   ln(%BW real ÷ tabla) = b0 + b1·ln(peso/25) + b2·ln(kg/ha ÷ 50). Con pocos datos se queda en la tabla; con cada cosecha se ajusta */
+   ln(%BW real ÷ tabla) = b0 + b1·ln(peso/25) + b2·ln(kg/ha ÷ 50) + b3·(crecimiento lineal − 3,7). b3 parte de lo que separa a las tablas de Alimentación (13 % por gramo). Con pocos datos se queda en la tabla; con cada cosecha se ajusta */
 let aPts=[],aMod=null,aErr=null,aOn=false,aVer='';
-const aT=w=>interp(TBW['3.5'],w),aLim=(x,a,b)=>Math.min(b,Math.max(a,x)),aX=o=>[1,Math.log(aLim(o.w,6,42)/25),Math.log(aLim(o.kh,25,130)/50)];
-const aBW=(w,kh,b=aMod)=>{const x=aX({w,kh});return aT(w)*Math.exp(x[0]*b[0]+x[1]*b[1]+x[2]*b[2])};
-function aSol(M,v){const A=M.map((r,i)=>[...r,v[i]]);for(let i=0;i<3;i++){for(let j=i+1;j<3;j++){const q=A[j][i]/A[i][i];for(let k=i;k<4;k++)A[j][k]-=q*A[i][k]}}const x=[0,0,0];for(let i=2;i>=0;i--){let t=A[i][3];for(let k=i+1;k<3;k++)t-=A[i][k]*x[k];x[i]=t/A[i][i]}return x}
+const aT=w=>interp(TBW['3.5'],w),aLim=(x,a,b)=>Math.min(b,Math.max(a,x)),aX=o=>[1,Math.log(aLim(o.w,6,42)/25),Math.log(aLim(o.kh,25,130)/50),o.lin==null?0:aLim(o.lin,2,5.5)-3.7];
+const aBW=(w,kh,lin,b=aMod)=>aT(w)*Math.exp(aX({w,kh,lin}).reduce((t,x,i)=>t+x*b[i],0));
+/* Crecimiento lineal del ciclo: (peso − peso de siembra) ÷ semanas; desde 14 días de cultivo */
+const aLin=c=>{const q=c.fPeso?difD(c.sie,c.fPeso):0;return c.peso&&c.u.pt!=null&&q>=14?(c.peso-c.u.pt)/(q/7):null};
+function aSol(M,v){const N=v.length,A=M.map((r,i)=>[...r,v[i]]);for(let i=0;i<N;i++){for(let j=i+1;j<N;j++){const q=A[j][i]/A[i][i];for(let k=i;k<=N;k++)A[j][k]-=q*A[i][k]}}const x=Array(N).fill(0);for(let i=N-1;i>=0;i--){let t=A[i][N];for(let k=i+1;k<N;k++)t-=A[i][k]*x[k];x[i]=t/A[i][i]}return x}
 function aFit(L){
-  /* Las semanas de una misma cosecha se parecen: pesan menos. Los valores muy alejados también */
-  const c={};L.forEach(o=>c[o.k]=(c[o.k]||0)+1);let b=[0,0,0];
-  for(let t=0;t<20;t++){const M=[[1/.09,0,0],[0,1/.04,0],[0,0,1/.04]],v=[0,0,0];
-    L.forEach(o=>{const e=Math.abs(o.y-o.x[0]*b[0]-o.x[1]*b[1]-o.x[2]*b[2]),w=Math.min(1,.3/Math.max(e,1e-9))/(.036*c[o.k]+.06);for(let i=0;i<3;i++){v[i]+=w*o.x[i]*o.y;for(let j=0;j<3;j++)M[i][j]+=w*o.x[i]*o.x[j]}});
+  /* Las semanas de una misma cosecha se parecen: pesan menos. La mediana de la última semana (pesca a 3 días o menos) pesa más. Los valores muy alejados pesan menos */
+  const c={},hay=L.some(o=>o.lin!=null),P=[1/.09,25,25,hay?1/.0049:1e6],m=[0,0,0,hay?.13:0];L.forEach(o=>{if(o.d>3)c[o.k]=(c[o.k]||0)+1});let b=[...m];
+  for(let t=0;t<25;t++){const M=P.map((p,i)=>P.map((_,j)=>i===j?p:0)),v=P.map((p,i)=>p*m[i]);
+    L.forEach(o=>{const e=Math.abs(o.y-o.x.reduce((t,x,i)=>t+x*b[i],0)),w=Math.min(1,.3/Math.max(e,1e-9))/(o.d<=3?.02:.036*c[o.k]+.06);for(let i=0;i<4;i++){v[i]+=w*o.x[i]*o.y;for(let j=0;j<4;j++)M[i][j]+=w*o.x[i]*o.x[j]}});
     b=aSol(M,v)}
   return b;
 }
 function aLoad(v){
   const s=JSON.stringify(v)+JSON.stringify(TBW['3.5']);if(s===aVer)return;aVer=s;
-  aPts=(v||[]).map(r=>({k:r[0],kh:r[1],w:r[2],inc:r[3],bw:r[4],d:r[5],fin:r[6],au:r[7]})).filter(o=>o.kh>0&&o.w>0&&o.bw>0);aPts.forEach(o=>{o.x=aX(o);o.y=Math.log(o.bw/aT(o.w))});
+  aPts=(v||[]).map(r=>({k:r[0],kh:r[1],w:r[2],inc:r[3],bw:r[4],d:r[5],fin:r[6],au:r[7],lin:r[8]==null?null:r[8]})).filter(o=>o.kh>0&&o.w>0&&o.bw>0);aPts.forEach(o=>{o.x=aX(o);o.y=Math.log(o.bw/aT(o.w))});
   const K=[...new Set(aPts.map(o=>o.k))];aMod=null;aErr=null;if(K.length<8)return;aMod=aFit(aPts);
   /* Error honesto: cada cosecha se estima con un modelo que no la ha visto */
-  const E={a:[],f:[],m:[]};K.forEach(k=>{const p=aPts.filter(o=>o.k===k&&o.d<=30);if(!p.length)return;const b=aFit(aPts.filter(o=>o.k!==k));p.forEach(o=>{E.a.push(o.bw/interp(TBW[tablaDe(o.inc==null?3.5:o.inc)],o.w)-1);E.f.push(o.bw/aT(o.w)-1);E.m.push(o.bw/aBW(o.w,o.kh,b)-1)})});
+  const E={a:[],f:[],m:[]};K.forEach(k=>{const p=aPts.filter(o=>o.k===k&&o.d<=30);if(!p.length)return;const b=aFit(aPts.filter(o=>o.k!==k));p.forEach(o=>{E.a.push(o.bw/interp(TBW[tablaDe(o.inc==null?3.5:o.inc)],o.w)-1);E.f.push(o.bw/aT(o.w)-1);E.m.push(o.bw/aBW(o.w,o.kh,o.lin,b)-1)})});
   const r=l=>({e:mediana(l.map(Math.abs)),s:mediana(l),d:l.filter(x=>Math.abs(x)<=.2).length/l.length});aErr={n:E.a.length,K:K.length,a:r(E.a),f:r(E.f),m:r(E.m),nue:new Set(aPts.filter(o=>o.au).map(o=>o.k)).size,ult:aPts.map(o=>o.fin).sort().pop()};
 }
 /* %BW a la cosecha = mediana de la dosis de los últimos 7 días alimentados antes de la pesca ÷ biomasa pescada.
@@ -1023,16 +1026,21 @@ function hDraw(){
     const s=el('div',null,'sc');s.append(t);box.append(s);if(av.length){const u=el('ul',null,'av');av.forEach(x=>u.append(el('li',x)));box.append(u)}return box}));
   hTabla();
 }
+let aG='3.5';
+/* Tablas de Alimentación, interpoladas al crecimiento pedido */
+const aAct=(w,g)=>{const K=Object.keys(TBW).sort((a,b)=>a-b),i=K.findIndex(k=>+k>=g);if(i<1)return interp(TBW[K[i<0?K.length-1:0]],w);const a=interp(TBW[K[i-1]],w),b=interp(TBW[K[i]],w);return a+(b-a)*(g-K[i-1])/(K[i]-K[i-1])};
 function hTabla(){
   const o=$('hApr'),b=el('div',null,'gr');b.append(el('h2','Tabla %BW aprendida'));
   if(!aMod){b.append(el('p',X.copia&&aPts.length?'Se necesitan al menos 8 cosechas para aprender.':'Falta actualizar el servicio en Apps Script para leer las cosechas del aprendizaje.'));return o.replaceChildren(b)}
   const p=x=>n(x*100,0)+' %',dm=f=>{const q=parseD(f);return q.getDate()+' '+MES[q.getMonth()]+' '+q.getFullYear()};
   b.append(el('p','Aprende de '+aErr.K+' cosechas ('+aPts.length+' semanas), hasta el '+dm(aErr.ult)+(aErr.nue?'. Nuevas desde el corte semanal: '+aErr.nue:'')+'.'));
   const k=el('div',null,'k4');[['Error típico, tabla actual',p(aErr.a.e)],['Error típico, aprendida',p(aErr.m.e)],['Aciertos ±20 %, actual',p(aErr.a.d)],['Aciertos ±20 %, aprendida',p(aErr.m.d)]].forEach(([t,v])=>{const d=el('div');d.append(el('span',t),el('b',v));k.append(d)});b.append(k);
-  const t=el('table',null,'tb ap'),h=t.createTHead(),r1=h.insertRow(),r2=h.insertRow(),bd=t.createTBody(),th=(x,q,c,r)=>{const e=el('th',x,q);if(c)e.colSpan=c;if(r)e.rowSpan=r;return e},KH=[45,60,75,90];
-  r1.append(th('Peso g','',0,2),th('%BW aprendido según kg/ha por día','s2',4),th('Tabla 3,5 g','s2',0,2),th('Sem.','',0,2));KH.forEach((x,i)=>r2.append(th(x+' kg',i?'':'s2')));
-  for(let w=10;w<=40;w+=2.5){const c=aPts.filter(o=>Math.abs(o.w-w)<=1.25).length,r=bd.insertRow();if(c<5)r.className='po';r.append(el('td',n(w,w%1?1:0)),...KH.map((x,i)=>el('td',n(aBW(w,x),2),i?'':'s2')),el('td',n(aT(w),2),'s2'),el('td',c))}
-  const s=el('div',null,'sc');s.append(t);b.append(s,el('p','Error medido en semanas a 30 días o menos de la cosecha: cada una se estima sin usar su propio resultado. Las filas tenues tienen menos de 5 semanas de datos.','note'));o.replaceChildren(b);
+  const t=el('table',null,'tb ap'),h=t.createTHead(),r1=h.insertRow(),r2=h.insertRow(),bd=t.createTBody(),th=(x,q,c,r)=>{const e=el('th',x,q);if(c)e.colSpan=c;if(r)e.rowSpan=r;return e},KH=[45,60,75,90],hl=aPts.some(o=>o.lin!=null),g=hl?+aG:3.7;
+  if(hl){const l=el('label','Crecimiento lineal, g por semana','lG'),q=el('select');q.id='hG';['3','3.5','4','4.5','5','5.5'].forEach(x=>q.append(new Option(n(+x,1)+' g',x)));q.value=aG;q.addEventListener('change',()=>{aG=q.value;hTabla();$('hG').focus()});l.append(q);const m=new Set(aPts.filter(o=>o.lin!=null&&Math.abs(o.lin-g)<=.5).map(o=>o.k)).size;b.append(l,el('p',m+(m===1?' cosecha':' cosechas')+' con crecimiento a ±0,5 g de este valor.'+(m<8?' Son pocas: tómela como referencia.':''),'note'))}
+  else b.append(el('p','Falta actualizar el servicio en Apps Script para usar el crecimiento lineal.','note'));
+  r1.append(th('Peso g','',0,2),th('%BW aprendido según kg/ha por día','s2',4),th('Tablas actuales','s2',0,2),th('Sem.','',0,2));KH.forEach((x,i)=>r2.append(th(x+' kg',i?'':'s2')));
+  for(let w=10;w<=40;w+=2.5){const c=aPts.filter(o=>Math.abs(o.w-w)<=1.25).length,r=bd.insertRow();if(c<5)r.className='po';r.append(el('td',n(w,w%1?1:0)),...KH.map((x,i)=>el('td',n(aBW(w,x,g),2),i?'':'s2')),el('td',n(aAct(w,g),2),'s2'),el('td',c))}
+  const s=el('div',null,'sc');s.append(t);b.append(s,el('p','Se ajusta con peso, kg/ha y crecimiento lineal del ciclo: (peso actual − peso de siembra) ÷ semanas. Error medido en semanas a 30 días o menos de la cosecha: cada una se estima sin usar su propio resultado. Las filas tenues tienen menos de 5 semanas de datos.','note'));o.replaceChildren(b);
 }
 $('hAC').addEventListener('change',()=>{$('hLo').value='';hDraw()});$('hLo').addEventListener('change',hDraw);
 /* Grupos con la tabla aprendida */
