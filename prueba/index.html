@@ -815,7 +815,7 @@ function prod(ac,D,ov){
     if(c.can==null)c.av.push('Falta la cantidad de siembra.');
     if(c.rows.some(r=>r.can!==c.can))c.av.push('La cantidad de siembra cambia entre cortes; se usa la última.');
     /* ext: animales que entran al grupo desde precría o desde fuera de los cortes */
-    c.ext=c.can==null?null:c.pads.length?0:c.can;
+    c.ext=c.can==null?(c.pads.length&&c.pads.every(o=>o.c&&o.c.rows.length)?0:null):c.pads.length?0:c.can;
     c.pads.forEach(o=>{if(o.c&&o.c.rows.length){if(o.n)o.c.sal.push({f:c.sie,n:o.n})}else if(c.ext!=null)c.ext+=o.n});
     c.ent=[];c.rows.filter(r=>r.rec>0).forEach(r=>{const q=r.ori[0],pa=q?busca(q.p,r.cor,c):null;c.ent.push({f:r.cor,n:r.rec});if(pa&&pa.rows.length)pa.sal.push({f:r.cor,n:r.rec});else if(c.ext!=null)c.ext+=r.rec});
   });
