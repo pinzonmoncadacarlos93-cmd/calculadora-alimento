@@ -342,6 +342,7 @@ main.ancho{padding-bottom:12px}
 #vG .sc+.sc{margin-top:10px}#vG .c4 td{height:44px}
 #vG .py td.cV,#vG .ley .cV{background:#B5E6A2}#vG .py td.cA,#vG .ley .cA{background:#FFE34D}#vG .py td.cR,#vG .ley .cR{background:#C62828}#vG .py td.cV,#vG .py td.cA,#vG .py td.cV small,#vG .py td.cA small{color:#111}#vG .py td.cR,#vG .py td.cR small{color:#fff}
 #vG .ley{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 0;font-size:12.5px;color:var(--mut)}#vG .ley i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#vG .g9 td.bm{font-weight:600}@media (max-width:480px){#vG .g9 .gl td.bm{letter-spacing:-.065em;padding-inline:0}#vG .g9 .gl td.bm small{letter-spacing:-.03em}}@media (max-width:375px){#vG .g9 .gl td.bm{letter-spacing:-.075em}}
 #vG .lim{height:40px;border:1.5px solid var(--cel);border-radius:8px;background:var(--panel);color:var(--ink);font-family:inherit;font-size:13px;font-weight:600;padding:0 14px;margin-top:6px;cursor:pointer}
 </style>
 <section class="card">
@@ -1072,11 +1073,11 @@ function uDraw(pre){
     i.addEventListener('change',()=>{const ok=i.value.trim()===de||uGuarda(id,i.value,k?'k':'n');setTimeout(()=>{const a=document.activeElement,f=a&&a.dataset&&a.dataset.an;uDraw();if(f){const q=out.querySelector('input[data-an="'+f+'"]');if(q)q.focus()}if(!ok)$('uMsg').textContent='Ps '+c.pis+(k?': escriba los kg por día entre 1 y 20.000.':': escriba un número de animales entre 1 y 20.000.000.')},0)});w.append(i);return w};
   const box=el('div',null,'gr'),en1=g.m.length>1;
   box.append(el('h2',(en1?'Grupo Ps ':'Piscina ')+g.ps+(g.fin?' · Terminado':'')),el('p','Situación al '+dm(D)+' '+D.slice(0,4)));
-  box.append(tabla([7,7,13,10,10,16,8,10,10.5,8.5],(h,b)=>{
-    const r=h.insertRow();['Ps','Días','Kg/ día','Peso g','Crec. g/día','# Anim.','c/m²','Lbr/ha','% Sob.','FC'].forEach(x=>{const t=el('th',x);if(x==='Crec. g/día')t.append(el('small','y g/sem'));if(x==='Lbr/ha')t.append(el('small','y total'));r.append(t)});
+  box.append(tabla([6.9,6.4,12,9.8,9.9,15.4,12.7,9.6,9.3,8],(h,b)=>{
+    const r=h.insertRow();['Ps','Días','Kg/ día','Peso g','Crec. g/día','# Anim.','Biomasa','Lbr/ha','% Sob.','FC'].forEach(x=>{const t=el('th',x);if(x==='Crec. g/día')t.append(el('small','y g/sem'));if(x==='Biomasa'){t.append(el('small','lb'))}if(x==='Lbr/ha')t.append(el('small','y c/m²'));r.append(t)});
     g.m.forEach(c=>c.cerrada?fila(b,[[c.pis],[en(c.dc)],['–'],['–'],['–'],[c.fin?'Cosechada':c.tras?'Transferida':'Ciclo cerrado'],['–'],['–'],[pc(c.sC),'',c.sC>1?'rv':''],[f2(c.fC)]],'ce'):
-      fila(b,[[c.pis],[en(c.dc)],[uMod?celEd(c,1):c.kg==null?'–':en(c.kg),c.mk?(c.kK==null?'':'Med. '+en(c.kK)):c.uK==null?'':'Últ. '+en(c.uK),uMod?'an'+(c.mk?' ed':''):''],[f2(c.peso),c.fPeso?dm(c.fPeso):''],[f2(c.cd),c.cd==null?'':f2(c.cd*7)],[uMod?celEd(c):en(c.vC),uMod?(c.man?en(c.vK):''):'',uMod?'an'+(c.man?' ed':''):''],[c.has&&c.vC!=null?f1(c.vC/c.has/1e4):'–'],[c.has&&c.lb!=null?en(c.lb/c.has):'–',c.lb!=null?en(c.lb):'','lt'],[pc(c.sC),'',c.sC>1?'rv':''],[f2(c.fC)]]));
-    fila(b,[['Glob'],[en(dG)],[todos('kg')?en(S(c=>c.kg)):'–',todos('uK')?'Últ. '+en(S(c=>c.uK)):''],[nT&&lT?f2(lT*LB_G/nT):'–',nT&&lT?'prom.':''],[f2(cG),cG==null?'':f2(cG*7)],[en(nT),nT?'total':''],[nT&&hT?f1(nT/hT/1e4):'–'],[lT&&hT?en(lT/hT):'–',lT?en(lT):'','lt'],[pc(g.sC),'',g.sC>1?'rv':''],[f2(g.fC)]],'gl');
+      fila(b,[[c.pis],[en(c.dc)],[uMod?celEd(c,1):c.kg==null?'–':en(c.kg),c.mk?(c.kK==null?'':'Med. '+en(c.kK)):c.uK==null?'':'Últ. '+en(c.uK),uMod?'an'+(c.mk?' ed':''):''],[f2(c.peso),c.fPeso?dm(c.fPeso):''],[f2(c.cd),c.cd==null?'':f2(c.cd*7)],[uMod?celEd(c):en(c.vC),uMod?(c.man?en(c.vK):''):'',uMod?'an'+(c.man?' ed':''):''],[c.lb!=null?en(c.lb):'–','','bm'],[c.has&&c.lb!=null?en(c.lb/c.has):'–',c.has&&c.vC!=null?f1(c.vC/c.has/1e4):''],[pc(c.sC),'',c.sC>1?'rv':''],[f2(c.fC)]]));
+    fila(b,[['Glob'],[en(dG)],[todos('kg')?en(S(c=>c.kg)):'–',todos('uK')?'Últ. '+en(S(c=>c.uK)):''],[nT&&lT?f2(lT*LB_G/nT):'–',nT&&lT?'prom.':''],[f2(cG),cG==null?'':f2(cG*7)],[en(nT),nT?'total':''],[lT?en(lT):'–',lT?'total':'','bm'],[lT&&hT?en(lT/hT):'–',nT&&hT?f1(nT/hT/1e4):''],[pc(g.sC),'',g.sC>1?'rv':''],[f2(g.fC)]],'gl');
   }));
   box.querySelector('.tb').classList.add('g9');
   if(uMod){const ed=viv.filter(c=>c.man),ek=viv.filter(c=>c.mk),li=(l,k)=>l.map(c=>c.pis+' ('+dm(k?c.mk.fk:c.man.f)+')').join(', ');
