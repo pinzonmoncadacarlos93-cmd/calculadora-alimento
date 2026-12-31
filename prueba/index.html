@@ -338,6 +338,7 @@ main.ancho{padding-bottom:12px}
 @media (max-width:375px){#vG .g9{font-size:10px;letter-spacing:-.04em}#vG .g9 th{font-size:8.8px}#vG .g9 tr.ce td{font-size:9px}#vG .g9 td small{font-size:8.6px}#vG .g9 th:first-child,#vG .g9 td:first-child{font-size:9.2px}}
 #vG .g9 td.an{position:relative;overflow:visible;padding:4px 1px}#vG .ia{position:relative;height:30px}#vG .g9 .ia input{height:30px;width:100%;font-size:.95em;letter-spacing:-.045em;font-weight:600;border-width:1px}
 #vG .g9 td.ed .ia input{border:2px solid #E4B24C;font-weight:700}#vG .g9 .ia input:focus{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:112px;height:42px;font-size:16px;letter-spacing:0;z-index:5;outline:2px solid var(--azul)}
+#vG .tb td.lt small{color:var(--ink);font-weight:600}@media (max-width:480px){#vG .g9 td.lt small,#vG .py td.lt small{letter-spacing:-.06em}#vG .tb .gl td.lt small{font-size:8.8px;letter-spacing:-.07em}#vG .py td.lt{letter-spacing:-.03em}}@media (max-width:375px){#vG .py td.lt{letter-spacing:-.055em}#vG .py .gl td.lt{font-size:10.2px;letter-spacing:-.05em}#vG .g9 td.lt small,#vG .py td.lt small{font-size:8.4px}#vG .tb .gl td.lt small{font-size:8px}}#vG .c4 td.pg{font-weight:700}
 #vG .lim{height:40px;border:1.5px solid var(--cel);border-radius:8px;background:var(--panel);color:var(--ink);font-family:inherit;font-size:13px;font-weight:600;padding:0 14px;margin-top:6px;cursor:pointer}
 </style>
 <section class="card">
@@ -817,7 +818,7 @@ function prod(ac,D,ov){
     let R=gRows.filter(r=>r.ac===ac&&psN(r.pis)===c.pis&&r.f>=c.sie&&r.f<=D&&(!c.sig||r.f<c.sig)&&(!uf||r.f<=uf)).sort((a,b)=>a.f<b.f?-1:1);
     if(ces){const q=R.findIndex(r=>r.f>masD(ces.cor,-7)&&/primer peso/i.test(r.c[ko]||''));if(q>=0)R=R.slice(0,q)}
     const W=R.map(r=>({f:r.f,w:num(r.c[kw]),pr:/primer peso/i.test(r.c[ko]||'')})).filter(x=>x.w>0),w=W[W.length-1];
-    if(w){c.peso=w.w;c.fPeso=w.f}
+    c.W=W;if(w){c.peso=w.w;c.fPeso=w.f}
     const a=w&&W.find(x=>x.f===masD(w.f,-7));c.inc=a&&!w.pr&&w.w*2>=a.w?w.w-a.w:null;
     W.forEach((x,i)=>{if(c.sospecha)return;if(x.pr&&difD(c.sie,x.f)>30)c.sospecha='El registro diario marca "primer peso" el '+fmtD(parseD(x.f))+', '+difD(c.sie,x.f)+' días después de la siembra del corte. Revise si es una siembra nueva.';else if(i&&x.w*2<W[i-1].w)c.sospecha='El peso cae de '+n(W[i-1].w,2)+' a '+n(x.w,2)+' g el '+fmtD(parseD(x.f))+'. Revise si es una siembra nueva.'});
     if(c.sospecha)c.av.push(c.sospecha);
@@ -1064,14 +1065,23 @@ function uDraw(pre){
   const box=el('div',null,'gr'),en1=g.m.length>1;
   box.append(el('h2',(en1?'Grupo Ps ':'Piscina ')+g.ps+(g.fin?' · Terminado':'')),el('p','Situación al '+dm(D)+' '+D.slice(0,4)));
   box.append(tabla([7,7,13,10,10,16,8,10,10.5,8.5],(h,b)=>{
-    const r=h.insertRow();['Ps','Días','Kg/ día','Peso g','Crec. g/día','# Anim.','c/m²','Lbr/ha','% Sob.','FC'].forEach(x=>{const t=el('th',x);if(x==='Crec. g/día')t.append(el('small','y g/sem'));r.append(t)});
+    const r=h.insertRow();['Ps','Días','Kg/ día','Peso g','Crec. g/día','# Anim.','c/m²','Lbr/ha','% Sob.','FC'].forEach(x=>{const t=el('th',x);if(x==='Crec. g/día')t.append(el('small','y g/sem'));if(x==='Lbr/ha')t.append(el('small','y total'));r.append(t)});
     g.m.forEach(c=>c.cerrada?fila(b,[[c.pis],[en(c.dc)],['–'],['–'],['–'],[c.fin?'Cosechada':c.tras?'Transferida':'Ciclo cerrado'],['–'],['–'],[pc(c.sC),'',c.sC>1?'rv':''],[f2(c.fC)]],'ce'):
-      fila(b,[[c.pis],[en(c.dc)],[c.kg==null?'–':en(c.kg),c.uK==null?'':'Últ. '+en(c.uK)],[f2(c.peso),c.fPeso?dm(c.fPeso):''],[f2(c.cd),c.cd==null?'':f2(c.cd*7)],[uMod?celAn(c):en(c.vC),uMod?(c.man?en(c.vK):''):'',uMod?'an'+(c.man?' ed':''):''],[c.has&&c.vC!=null?f1(c.vC/c.has/1e4):'–'],[c.has&&c.lb!=null?en(c.lb/c.has):'–'],[pc(c.sC),'',c.sC>1?'rv':''],[f2(c.fC)]]));
-    fila(b,[['Glob'],[en(dG)],[todos('kg')?en(S(c=>c.kg)):'–',todos('uK')?'Últ. '+en(S(c=>c.uK)):''],[nT&&lT?f2(lT*LB_G/nT):'–',nT&&lT?'prom.':''],[f2(cG),cG==null?'':f2(cG*7)],[en(nT),nT?'total':''],[nT&&hT?f1(nT/hT/1e4):'–'],[lT&&hT?en(lT/hT):'–'],[pc(g.sC),'',g.sC>1?'rv':''],[f2(g.fC)]],'gl');
+      fila(b,[[c.pis],[en(c.dc)],[c.kg==null?'–':en(c.kg),c.uK==null?'':'Últ. '+en(c.uK)],[f2(c.peso),c.fPeso?dm(c.fPeso):''],[f2(c.cd),c.cd==null?'':f2(c.cd*7)],[uMod?celAn(c):en(c.vC),uMod?(c.man?en(c.vK):''):'',uMod?'an'+(c.man?' ed':''):''],[c.has&&c.vC!=null?f1(c.vC/c.has/1e4):'–'],[c.has&&c.lb!=null?en(c.lb/c.has):'–',c.lb!=null?en(c.lb):'','lt'],[pc(c.sC),'',c.sC>1?'rv':''],[f2(c.fC)]]));
+    fila(b,[['Glob'],[en(dG)],[todos('kg')?en(S(c=>c.kg)):'–',todos('uK')?'Últ. '+en(S(c=>c.uK)):''],[nT&&lT?f2(lT*LB_G/nT):'–',nT&&lT?'prom.':''],[f2(cG),cG==null?'':f2(cG*7)],[en(nT),nT?'total':''],[nT&&hT?f1(nT/hT/1e4):'–'],[lT&&hT?en(lT/hT):'–',lT?en(lT):'','lt'],[pc(g.sC),'',g.sC>1?'rv':''],[f2(g.fC)]],'gl');
   }));
   box.querySelector('.tb').classList.add('g9');
   if(uMod){const ed=viv.filter(c=>c.man);box.append(el('p',ed.length?'Animales editados: Ps '+ed.map(c=>c.pis+' ('+dm(c.man.f)+')').join(', ')+'. Debajo se ve el estimado por consumo. Todo lo demás se calcula con el número editado. Borre el dato para volver al estimado por consumo.':'Toque # Anim. para escribir la estimación de finca. Se guarda solo en este dispositivo.','note'));
     if(ed.length){const b=el('button','Volver al estimado por consumo','lim');b.type='button';b.addEventListener('click',()=>{ed.forEach(c=>uGuarda(ac+'|'+c.pis+'|'+c.sie,''));uDraw()});box.append(b)}}
+  /* Crecimiento semanal: de domingo a domingo (día del corte), dentro del mismo ciclo. Cierra en el último domingo con pesos del grupo */
+  const dom=g.m.flatMap(c=>(c.W||[]).filter(x=>!parseD(x.f).getDay()).map(x=>x.f)).sort().pop(),F4=dom?[3,2,1,0].map(k=>masD(dom,-7*k)):[];
+  if(dom){box.append(el('h3','Crecimiento de las últimas 4 semanas'),el('p','Gramos por semana, de domingo a domingo. Una raya indica que la piscina aún no tenía dos pesos seguidos en este ciclo.'));
+  box.append(tabla([10,18,18,18,18,18],(h,b)=>{
+    const r=h.insertRow();r.append(el('th','Ps'));F4.forEach(f=>r.append(el('th','Al '+dm(f))));r.append(el('th','Promedio'));
+    g.m.forEach(c=>{const W=c.W||[],pe=f=>W.find(x=>x.f===f),v=F4.map(f=>{const a=pe(f),z=pe(masD(f,-7));return a&&z&&!a.pr&&a.w*2>=z.w?{g:a.w-z.w,w:a.w}:null}),q=v.filter(Boolean);
+      fila(b,[[c.pis],...v.map(x=>x?[n(x.g,2),n(x.w,2)+' g',x.g<0?'rv':'']:['–']),[q.length?n(q.reduce((t,x)=>t+x.g,0)/q.length,2):'–',q.length?q.length+' sem':'','pg']],c.cerrada?'ce':'')});
+  }));
+  box.lastChild.firstChild.classList.add('c4');box.append(el('p','Debajo de cada valor, el peso de ese domingo.','note'))}
   /* Detalle por piscina, con sus avisos */
   box.append(el('h3','Detalle por piscina'),el('p','Toque una piscina para ver sus datos y avisos.'));
   const dt=el('div',null,'dt');g.m.forEach(c=>dt.append(uDet(c)));box.append(dt);
@@ -1081,7 +1091,7 @@ function uDraw(pre){
   box.append(tabla([9,12.5,11.5,11.5,10,12.5,11.5,11.5,10],(h,b)=>{
     const r=h.insertRow(),x=(t,cs,rs,q)=>{const c=el('th',t,q);if(cs)c.colSpan=cs;if(rs)c.rowSpan=rs;return c};
     r.append(x('Ps',0,2),x('Semana 1 · al '+dm(masD(D,7)),4,0,'s2'),x('Semana 2 · al '+dm(masD(D,14)),4,0,'s2'));
-    const r2=h.insertRow();[0,1].forEach(()=>['Crec. g','Peso','Lbr/ha','FC'].forEach((t,i)=>r2.append(el('th',t,i?'':'s2'))));
+    const r2=h.insertRow();[0,1].forEach(()=>['Crec. g','Peso','Lbr/ha','FC'].forEach((t,i)=>{const c=el('th',t,i?'':'s2');if(i===2)c.append(el('small','y total'));r2.append(c)}));
     viv.forEach(c=>{const id=ac+'|'+c.pis+'|'+c.sie,lee=()=>{c.gan=uNum(uGan[id]);const t=uGan[id+'|2'];c.gan2=t?uNum(t):c.gan};
       const I=['','|2'].map((q,k)=>{const i=el('input');i.type='text';i.inputMode='decimal';i.autocomplete='off';i.placeholder='g';i.value=uGan[id+q]||'';i.setAttribute('aria-label','Crecimiento esperado en la semana '+(k+1)+', piscina '+c.pis);
         i.addEventListener('input',()=>{if(i.value.trim())uGan[id+q]=i.value.trim();else delete uGan[id+q];try{localStorage.setItem('sp2-grupos-gan',JSON.stringify(uGan))}catch(e){}lee();pone();calc()});return i});
@@ -1089,13 +1099,14 @@ function uDraw(pre){
       const f=fila(b,[[c.pis],[I[0],c.inc>0?'Últ. '+n(c.inc,2):'','s2'],['–'],['–'],['–'],[I[1],'','s2'],['–'],['–'],['–']]),t=[...f.cells];cel[c.pis]=[t[2],t[3],t[4],t[6],t[7],t[8]]});
     if(viv.length>1||en1)glo.push(...[...fila(b,[['Glob'],['','','s2'],['–'],['–'],['–'],['','','s2'],['–'],['–'],['–']],'gl').cells].filter((_,i)=>![0,1,5].includes(i)));
   }));
+  box.lastChild.firstChild.classList.add('py');const dos=(z,ha,lb)=>{z.className='lt';z.replaceChildren(ha==null?'–':en(ha));if(lb!=null)z.append(el('small',en(lb)))};
   const nota=el('p',null,'note');nota.setAttribute('role','status');box.append(nota);
   function calc(){
     const T=[0,1].map(()=>({n:0,b:0,al:0,ok:true}));
     viv.forEach(c=>{let e={w:c.peso,n:c.vC},al=0,ok=c.peso&&c.vC!=null;const z=cel[c.pis];
       for(let s=0;s<uSem;s++){const gs=s?c.gan2:c.gan;ok=ok&&gs;if(!ok){[0,1,2].forEach(j=>z[s*3+j].textContent='–');T[s].ok=false;continue}
-        e=uSemana(e,gs);al+=e.al;z[s*3].textContent=n(e.w,2);z[s*3+1].textContent=c.has?en(e.b/c.has):'–';z[s*3+2].textContent=c.alim==null||c.sinLb?'–':n((c.alim+al)/(c.pes+e.b),2);T[s].n+=e.n;T[s].b+=e.b;T[s].al+=al}});
-    if(glo.length)T.forEach((t,s)=>{glo[s*3].textContent=t.ok?n(t.b*1000/LB/t.n,2):'–';glo[s*3+1].textContent=t.ok&&hT?en(t.b/hT):'–';glo[s*3+2].textContent=t.ok&&!g.fal.fC.length?n((g.alim+t.al)/(g.pes+t.b),2):'–'});
+        e=uSemana(e,gs);al+=e.al;z[s*3].textContent=n(e.w,2);dos(z[s*3+1],c.has?e.b/c.has:null,e.b);z[s*3+2].textContent=c.alim==null||c.sinLb?'–':n((c.alim+al)/(c.pes+e.b),2);T[s].n+=e.n;T[s].b+=e.b;T[s].al+=al}});
+    if(glo.length)T.forEach((t,s)=>{glo[s*3].textContent=t.ok?n(t.b*1000/LB/t.n,2):'–';dos(glo[s*3+1],t.ok&&hT?t.b/hT:null,t.ok?t.b:null);glo[s*3+2].textContent=t.ok&&!g.fal.fC.length?n((g.alim+t.al)/(g.pes+t.b),2):'–'});
     const fa=viv.filter(c=>!c.gan&&c.peso&&c.vC!=null).map(c=>c.pis),x=viv.filter(c=>!c.peso||c.vC==null).map(c=>c.pis);
     nota.textContent=[x.length?'Ps '+x.join(', ')+': no se puede proyectar sin peso y consumo.':'',glo.length&&fa.length&&fa.length<viv.length?'El global sale al completar la Ps '+fa.join(', ')+'.':''].filter(Boolean).join(' ');
   }
