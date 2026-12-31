@@ -340,6 +340,8 @@ main.ancho{padding-bottom:12px}
 #vG .g9 td.ed .ia input{border:2px solid #E4B24C;font-weight:700}#vG .g9 .ia input:focus{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:112px;height:42px;font-size:16px;letter-spacing:0;z-index:5;outline:2px solid var(--azul)}
 #vG .tb td.lt small{color:var(--ink);font-weight:600}@media (max-width:480px){#vG .g9 td.lt small,#vG .py td.lt small{letter-spacing:-.06em}#vG .tb .gl td.lt small{font-size:8.8px;letter-spacing:-.07em}#vG .py td.lt{letter-spacing:-.03em}}@media (max-width:375px){#vG .py td.lt{letter-spacing:-.055em}#vG .py .gl td.lt{font-size:10.2px;letter-spacing:-.05em}#vG .g9 td.lt small,#vG .py td.lt small{font-size:8.4px}#vG .tb .gl td.lt small{font-size:8px}}#vG .c4 td.pg{font-weight:700}
 #vG .sc+.sc{margin-top:10px}#vG .c4 td{height:44px}
+#vG .py td.cV,#vG .ley .cV{background:#B5E6A2}#vG .py td.cA,#vG .ley .cA{background:#FFE34D}#vG .py td.cR,#vG .ley .cR{background:#C62828}#vG .py td.cV,#vG .py td.cA,#vG .py td.cV small,#vG .py td.cA small{color:#111}#vG .py td.cR,#vG .py td.cR small{color:#fff}
+#vG .ley{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 0;font-size:12.5px;color:var(--mut)}#vG .ley i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 #vG .lim{height:40px;border:1.5px solid var(--cel);border-radius:8px;background:var(--panel);color:var(--ink);font-family:inherit;font-size:13px;font-weight:600;padding:0 14px;margin-top:6px;cursor:pointer}
 </style>
 <section class="card">
@@ -1025,6 +1027,8 @@ let uToc=false,uSem=4,uGan={};try{uGan=JSON.parse(localStorage.getItem('sp2-grup
 const uNum=t=>{const v=parseFloat(String(t||'').replace(/\s/g,'').replace(',','.'));return v>0&&v<=15?v:null};
 /* Una semana con las reglas de Dosis alimento: tabla por ganancia y mortalidad diaria MORT. Alimento en libras */
 function uSemana(e,gan){const w=e.w+gan,nf=e.n*Math.pow(1-MORT,7);return{w,n:nf,al:nf*w/1000*interp(TBW[tablaDe(gan)],w)/100*7*LB,b:nf*w/1000*LB}}
+/* Capacidad de carga en libras/ha: hasta 500 menos, verde; de ahí a la capacidad, amarillo; más, rojo */
+const CARGA=5500,uCar=v=>{v=Math.round(v);return v<CARGA-500?'cV':v<=CARGA?'cA':'cR'};
 function uDet(c){
   const f2=x=>x==null?'–':n(x,2),pc=x=>x==null?'–':n(x*100,0)+' %',en=x=>x==null?'–':n(Math.round(x),0),m2=c.has?c.has*10000:null,cm=f=>f?' ('+fmtD(parseD(f))+')':'';
   const av=[...c.av];if(!c.sospecha&&c.sC>1)av.push('Sobrevivencia'+(c.man?'':' por consumo')+' mayor a 100 %. Revise la cantidad de siembra o '+(c.man?'los animales editados.':'el alimento.'));if(c.sF>1)av.push('Sobrevivencia con población finca mayor a 100 %.');if(!c.cerrada&&c.peso&&c.u.pt==null)av.push('Falta el peso de siembra, sin él no se calcula el crecimiento.');
@@ -1106,14 +1110,15 @@ function uDraw(pre){
       if(en1)glo.push(...[...fila(b,[['Glob'],['','','s2'],['–'],['–'],['–'],['','','s2'],['–'],['–'],['–']],'gl').cells].filter((_,i)=>![0,1,5].includes(i)));
     }));box.lastChild.firstChild.classList.add('py')}
   viv.forEach(lee);
-  const dos=(z,ha,lb)=>{z.className='lt';z.replaceChildren(ha==null?'–':en(ha));if(lb!=null)z.append(el('small',en(lb)))},pes=(z,w,sie,k)=>z.replaceChildren(w==null?'–':n(w,2),el('small',dias(sie,k)));
+  const ley=el('p',null,'ley');[['cV','Menos de '+en(CARGA-500)],['cA','De '+en(CARGA-500)+' a '+en(CARGA)],['cR','Más de '+en(CARGA)]].forEach(([k,t])=>{const q=el('span',t);q.prepend(el('i',null,k));ley.append(q)});ley.prepend('Lbr/ha: ');box.append(ley);
+  const dos=(z,ha,lb,q)=>{z.className='lt'+(ha==null||q?'':' '+uCar(ha));z.replaceChildren(ha==null?'–':en(ha));if(lb!=null)z.append(el('small',en(lb)))},pes=(z,w,sie,k)=>z.replaceChildren(w==null?'–':n(w,2),el('small',dias(sie,k)));
   const nota=el('p',null,'note');nota.setAttribute('role','status');box.append(nota);
   function calc(){
     const T=SS.map(()=>({n:0,b:0,al:0,ok:true}));
     viv.forEach(c=>{let e={w:c.peso,n:c.vC},al=0,ok=c.peso&&c.vC!=null;const z=cel[c.pis];
       for(let s=0;s<uSem;s++){const gs=c.gs[s];ok=ok&&gs;if(!ok){pes(z[s*3],null,c.sie,s);z[s*3+1].textContent=z[s*3+2].textContent='–';T[s].ok=false;continue}
         e=uSemana(e,gs);al+=e.al;pes(z[s*3],e.w,c.sie,s);dos(z[s*3+1],c.has?e.b/c.has:null,e.b);z[s*3+2].textContent=c.alim==null||c.sinLb?'–':n((c.alim+al)/(c.pes+e.b),2);T[s].n+=e.n;T[s].b+=e.b;T[s].al+=al}});
-    if(glo.length)T.forEach((t,s)=>{pes(glo[s*3],t.ok?t.b*1000/LB/t.n:null,pri,s);dos(glo[s*3+1],t.ok&&hT?t.b/hT:null,t.ok?t.b:null);glo[s*3+2].textContent=t.ok&&!g.fal.fC.length?n((g.alim+t.al)/(g.pes+t.b),2):'–'});
+    if(glo.length)T.forEach((t,s)=>{pes(glo[s*3],t.ok?t.b*1000/LB/t.n:null,pri,s);dos(glo[s*3+1],t.ok&&hT?t.b/hT:null,t.ok?t.b:null,1);glo[s*3+2].textContent=t.ok&&!g.fal.fC.length?n((g.alim+t.al)/(g.pes+t.b),2):'–'});
     const fa=viv.filter(c=>!c.gs[0]&&c.peso&&c.vC!=null).map(c=>c.pis),x=viv.filter(c=>!c.peso||c.vC==null).map(c=>c.pis);
     nota.textContent=[x.length?'Ps '+x.join(', ')+': no se puede proyectar sin peso y consumo.':'',glo.length&&fa.length&&fa.length<viv.length?'El global sale al completar la Ps '+fa.join(', ')+'.':''].filter(Boolean).join(' ');
   }
